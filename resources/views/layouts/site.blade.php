@@ -1,9 +1,14 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
 
     <title>@yield('title', 'Truth Uncovered')</title>
 
@@ -22,33 +27,26 @@
 
 <body class="min-h-screen bg-[#f5f9f6] font-sans text-[#102f3a]">
 
-    @php
-        $authRoutesReady =
-            Route::has('login') &&
-            Route::has('register') &&
-            Route::has('dashboard') &&
-            Route::has('logout');
-    @endphp
-
     <!-- Development notice -->
     <div class="bg-[#0c2b37] px-4 py-2 text-center text-xs text-white">
+
         <span class="font-semibold text-amber-300">
-            PREVIEW
+            {{ __('ui.preview') }}
         </span>
 
         <span class="text-slate-200">
-            — This platform is under development.
-            Please do not submit real reports or personal documents.
+            — {{ __('ui.preview_message') }}
         </span>
+
     </div>
 
-    <!-- Main navigation -->
+    <!-- Navbar -->
     <header class="relative z-30 border-b border-slate-200 bg-white">
 
         <div class="mx-auto flex max-w-7xl items-center
                     justify-between gap-4 px-5 py-5">
 
-            <!-- Logo and project name -->
+            <!-- Branding -->
             <a
                 href="{{ route('home') }}"
                 class="flex min-w-0 items-center gap-3"
@@ -81,16 +79,18 @@
                     </svg>
                 </div>
 
-                <!-- Brand text -->
+                <!-- Project name -->
                 <div class="min-w-0">
+
                     <div class="text-lg font-extrabold tracking-tight">
                         Truth Uncovered
                     </div>
 
                     <div class="text-[10px] font-semibold uppercase
                                 tracking-[0.17em] text-slate-500">
-                        A safer way to speak up
+                        {{ __('ui.brand_tagline') }}
                     </div>
+
                 </div>
 
                 <!-- Bangladesh flag -->
@@ -100,126 +100,139 @@
 
             <!-- Desktop navigation -->
             <nav
-                class="hidden items-center gap-6 text-sm font-semibold
-                       text-slate-600 lg:flex"
+                class="hidden items-center gap-6 text-sm
+                       font-semibold text-slate-600 xl:flex"
                 aria-label="Main navigation"
             >
 
                 <a
                     href="{{ route('home') }}"
-                    class="{{ request()->routeIs('home') ? 'text-[#07655d]' : 'hover:text-[#07655d]' }}"
+                    class="hover:text-[#07655d]"
                 >
-                    Home
+                    {{ __('ui.home') }}
                 </a>
 
                 <a
                     href="{{ route('home') }}#how-it-works"
                     class="hover:text-[#07655d]"
                 >
-                    How it works
+                    {{ __('ui.how_it_works') }}
                 </a>
 
                 <a
                     href="{{ route('home') }}#privacy"
                     class="hover:text-[#07655d]"
                 >
-                    Privacy
+                    {{ __('ui.privacy') }}
                 </a>
 
                 <a
-                    href="{{ route('home') }}#public-directory"
+                    href="{{ route('public-reports.index') }}"
                     class="hover:text-[#07655d]"
                 >
-                    Public reports
+                    {{ __('ui.public_reports') }}
                 </a>
 
             </nav>
 
-            <!-- Desktop authentication buttons -->
-            <div class="hidden items-center gap-3 lg:flex">
+            <!-- Desktop right-side controls -->
+            <div class="hidden items-center gap-3 xl:flex">
 
-                @if ($authRoutesReady)
+                <!-- Language switch -->
+                <form
+                    method="POST"
+                    action="{{ route('language.update') }}"
+                    class="flex items-center gap-1 rounded-xl
+                           border border-slate-200 bg-slate-50 p-1"
+                    aria-label="{{ __('ui.language') }}"
+                >
+                    @csrf
 
-                    @guest
+                    <button
+                        type="submit"
+                        name="locale"
+                        value="en"
+                        aria-pressed="{{ app()->getLocale() === 'en' ? 'true' : 'false' }}"
+                        class="rounded-lg px-3 py-2 text-xs font-bold
+                               {{ app()->getLocale() === 'en'
+                                   ? 'bg-[#07655d] text-white'
+                                   : 'text-slate-600 hover:bg-white' }}"
+                    >
+                        EN
+                    </button>
 
-                        <!-- Login -->
-                        <a
-                            href="{{ route('login') }}"
-                            class="rounded-xl px-4 py-3 text-sm
-                                   font-bold text-[#07655d]
-                                   transition hover:bg-slate-100"
-                        >
-                            Login
-                        </a>
+                    <button
+                        type="submit"
+                        name="locale"
+                        value="bn"
+                        aria-pressed="{{ app()->getLocale() === 'bn' ? 'true' : 'false' }}"
+                        class="rounded-lg px-3 py-2 text-xs font-bold
+                               {{ app()->getLocale() === 'bn'
+                                   ? 'bg-[#07655d] text-white'
+                                   : 'text-slate-600 hover:bg-white' }}"
+                    >
+                        বাংলা
+                    </button>
+                </form>
 
-                        <!-- Sign Up -->
-                        <a
-                            href="{{ route('register') }}"
-                            class="rounded-xl bg-[#07655d] px-5 py-3
-                                   text-sm font-bold text-white
-                                   transition hover:bg-[#054f49]"
-                        >
-                            Sign Up
-                        </a>
+                <!-- Authentication navigation -->
+                @guest
 
-                    @else
-
-                        <!-- Dashboard -->
-                        <a
-                            href="{{ route('dashboard') }}"
-                            class="rounded-xl px-4 py-3 text-sm
-                                   font-bold text-[#07655d]
-                                   transition hover:bg-slate-100"
-                        >
-                            Dashboard
-                        </a>
-
-                        <!-- Logout -->
-                        <form
-                            method="POST"
-                            action="{{ route('logout') }}"
-                        >
-                            @csrf
-
-                            <button
-                                type="submit"
-                                class="rounded-xl bg-[#07655d]
-                                       px-5 py-3 text-sm font-bold
-                                       text-white transition
-                                       hover:bg-[#054f49]"
-                            >
-                                Logout
-                            </button>
-                        </form>
-
-                    @endguest
-
-                @else
-
-                    <!-- Shown until authentication routes are ready -->
                     <a
-                        href="{{ route('home') }}#how-it-works"
+                        href="{{ route('login') }}"
+                        class="rounded-xl px-4 py-3 text-sm
+                               font-bold text-[#07655d]
+                               hover:bg-slate-100"
+                    >
+                        {{ __('ui.login') }}
+                    </a>
+
+                    <a
+                        href="{{ route('register') }}"
                         class="rounded-xl bg-[#07655d]
                                px-5 py-3 text-sm font-bold
                                text-white hover:bg-[#054f49]"
                     >
-                        Get started
+                        {{ __('ui.sign_up') }}
                     </a>
 
-                @endif
+                @else
+
+                    <a
+                        href="{{ route('dashboard') }}"
+                        class="rounded-xl px-4 py-3 text-sm
+                               font-bold text-[#07655d]
+                               hover:bg-slate-100"
+                    >
+                        {{ __('ui.dashboard') }}
+                    </a>
+
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+
+                        <button
+                            type="submit"
+                            class="rounded-xl bg-[#07655d]
+                                   px-5 py-3 text-sm font-bold
+                                   text-white hover:bg-[#054f49]"
+                        >
+                            {{ __('ui.logout') }}
+                        </button>
+                    </form>
+
+                @endguest
 
             </div>
 
             <!-- Mobile navigation -->
-            <details class="relative lg:hidden">
+            <details class="relative xl:hidden">
 
                 <summary
-                    class="cursor-pointer list-none rounded-lg
-                           border border-slate-200 px-4 py-2
-                           text-sm font-semibold
-                           hover:bg-slate-50"
+                    class="cursor-pointer rounded-lg border
+                           border-slate-200 px-4 py-2
+                           text-sm font-semibold"
                 >
-                    Menu
+                    {{ __('ui.menu') }}
                 </summary>
 
                 <nav
@@ -230,106 +243,110 @@
                     aria-label="Mobile navigation"
                 >
 
-                    <a
-                        href="{{ route('home') }}"
-                        class="font-semibold hover:text-[#07655d]"
-                    >
-                        Home
+                    <a href="{{ route('home') }}">
+                        {{ __('ui.home') }}
                     </a>
 
-                    <a
-                        href="{{ route('home') }}#how-it-works"
-                        class="font-semibold hover:text-[#07655d]"
-                    >
-                        How it works
+                    <a href="{{ route('home') }}#how-it-works">
+                        {{ __('ui.how_it_works') }}
                     </a>
 
-                    <a
-                        href="{{ route('home') }}#privacy"
-                        class="font-semibold hover:text-[#07655d]"
-                    >
-                        Privacy
+                    <a href="{{ route('home') }}#privacy">
+                        {{ __('ui.privacy') }}
                     </a>
 
-                    <a
-                        href="{{ route('home') }}#public-directory"
-                        class="font-semibold hover:text-[#07655d]"
-                    >
-                        Public reports
+                    <a href="{{ route('public-reports.index') }}">
+                        {{ __('ui.public_reports') }}
                     </a>
+
+                    <!-- Mobile language selector -->
+                    <form
+                        method="POST"
+                        action="{{ route('language.update') }}"
+                        class="flex gap-2 border-t border-slate-200 pt-4"
+                    >
+                        @csrf
+
+                        <button
+                            type="submit"
+                            name="locale"
+                            value="en"
+                            class="flex-1 rounded-lg px-3 py-2
+                                   text-center font-bold
+                                   {{ app()->getLocale() === 'en'
+                                       ? 'bg-[#07655d] text-white'
+                                       : 'bg-slate-100 text-slate-700' }}"
+                        >
+                            EN
+                        </button>
+
+                        <button
+                            type="submit"
+                            name="locale"
+                            value="bn"
+                            class="flex-1 rounded-lg px-3 py-2
+                                   text-center font-bold
+                                   {{ app()->getLocale() === 'bn'
+                                       ? 'bg-[#07655d] text-white'
+                                       : 'bg-slate-100 text-slate-700' }}"
+                        >
+                            বাংলা
+                        </button>
+                    </form>
 
                     <div class="border-t border-slate-200"></div>
 
-                    <!-- Mobile authentication -->
-                    @if ($authRoutesReady)
-
-                        @guest
-
-                            <a
-                                href="{{ route('login') }}"
-                                class="font-bold text-[#07655d]"
-                            >
-                                Login
-                            </a>
-
-                            <a
-                                href="{{ route('register') }}"
-                                class="rounded-xl bg-[#07655d]
-                                       px-4 py-3 text-center
-                                       font-bold text-white"
-                            >
-                                Sign Up
-                            </a>
-
-                        @else
-
-                            <a
-                                href="{{ route('dashboard') }}"
-                                class="font-bold text-[#07655d]"
-                            >
-                                Dashboard
-                            </a>
-
-                            <form
-                                method="POST"
-                                action="{{ route('logout') }}"
-                            >
-                                @csrf
-
-                                <button
-                                    type="submit"
-                                    class="w-full rounded-xl
-                                           bg-[#07655d] px-4 py-3
-                                           text-center font-bold
-                                           text-white"
-                                >
-                                    Logout
-                                </button>
-                            </form>
-
-                        @endguest
-
-                    @else
+                    @guest
 
                         <a
-                            href="{{ route('home') }}#how-it-works"
+                            href="{{ route('login') }}"
+                            class="font-bold text-[#07655d]"
+                        >
+                            {{ __('ui.login') }}
+                        </a>
+
+                        <a
+                            href="{{ route('register') }}"
                             class="rounded-xl bg-[#07655d]
                                    px-4 py-3 text-center
                                    font-bold text-white"
                         >
-                            Get started
+                            {{ __('ui.sign_up') }}
                         </a>
 
-                    @endif
+                    @else
+
+                        <a
+                            href="{{ route('dashboard') }}"
+                            class="font-bold text-[#07655d]"
+                        >
+                            {{ __('ui.dashboard') }}
+                        </a>
+
+                        <form
+                            method="POST"
+                            action="{{ route('logout') }}"
+                        >
+                            @csrf
+
+                            <button
+                                type="submit"
+                                class="w-full rounded-xl bg-[#07655d]
+                                       px-4 py-3 font-bold text-white"
+                            >
+                                {{ __('ui.logout') }}
+                            </button>
+                        </form>
+
+                    @endguest
 
                 </nav>
-
             </details>
 
         </div>
     </header>
 
-    <!-- Main page content -->
+    <!-- Page content -->
     <main id="main-content">
         @yield('content')
     </main>
@@ -338,53 +355,43 @@
     <footer class="border-t border-slate-200 bg-white">
 
         <div class="mx-auto flex max-w-7xl flex-col
-                    gap-6 px-5 py-10
-                    md:flex-row md:items-center
-                    md:justify-between">
+                    gap-6 px-5 py-10 md:flex-row
+                    md:items-center md:justify-between">
 
-            <!-- Footer brand -->
             <div class="space-y-2">
 
                 <div class="flex items-center gap-3">
-
                     <x-bd-flag class="h-5 w-8"/>
 
                     <p class="font-extrabold text-[#07655d]">
                         Truth Uncovered
                     </p>
-
                 </div>
 
                 <p class="text-sm text-slate-500">
-                    A privacy-focused civic reporting project
-                    for Bangladesh.
+                    {{ __('ui.footer_description') }}
                 </p>
 
                 <p class="text-xs text-slate-400">
-                    CSE471 — System Analysis and Design
+                    {{ __('ui.footer_course') }}
                 </p>
 
             </div>
 
-            <!-- Footer information -->
             <div class="max-w-md">
 
                 <p class="text-xs leading-6 text-slate-500">
-                    University project prototype.
-                    Sample records are fictional and do not
-                    represent verified real-world incidents
-                    or allegations.
+                    {{ __('ui.footer_notice') }}
                 </p>
 
                 <p class="mt-3 text-xs text-slate-400">
                     &copy; {{ date('Y') }} Truth Uncovered.
-                    All rights reserved.
+                    {{ __('ui.rights') }}
                 </p>
 
             </div>
 
         </div>
-
     </footer>
 
 </body>

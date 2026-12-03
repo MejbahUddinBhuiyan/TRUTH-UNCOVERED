@@ -44,7 +44,7 @@
                     Learn how to report
                 </a>
 
-                <a href="#public-directory"
+                <a href="{{ route('public-reports.index') }}"
                    class="rounded-xl border border-slate-200
                           bg-white px-6 py-4 font-bold
                           text-[#102f3a] hover:border-[#07655d]">

@@ -2,6 +2,8 @@
 <?php
 
 use App\Http\Controllers\Auth\CitizenAuthController;
+use App\Http\Controllers\Web\LanguageController;
+use App\Http\Controllers\Web\PublicReportPageController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
@@ -37,3 +39,22 @@ Route::middleware('auth')->group(function () {
         [CitizenAuthController::class, 'logout']
     )->name('logout');
 });
+
+Route::get(
+    '/public-reports/{reference}',
+    [PublicReportPageController::class, 'show']
+)
+    ->where('reference', '[A-Za-z0-9-]+')
+    ->name('public-reports.show');
+
+Route::get(
+    '/public-reports',
+    [PublicReportPageController::class, 'index']
+)->name('public-reports.index');
+
+Route::post(
+    '/language',
+    [LanguageController::class, 'update']
+)
+    ->middleware('throttle:20,1')
+    ->name('language.update');
