@@ -8,7 +8,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class CitizenAuthController extends Controller
@@ -31,12 +30,25 @@ class CitizenAuthController extends Controller
             ],
             'password' => [
                 'required',
+                'string',
+                'min:8',
                 'confirmed',
-                Password::min(8)->letters()->numbers(),
+                'regex:/^(?=.*\p{L})(?=.*[0-9]).+$/u',
             ],
+        ], [
+            'name.required' => __('citizen.errors.name_required'),
+            'name.max' => __('citizen.errors.name_max'),
+            'email.required' => __('citizen.errors.email_required'),
+            'email.email' => __('citizen.errors.email_invalid'),
+            'email.max' => __('citizen.errors.email_max'),
+            'email.unique' => __('citizen.errors.email_taken'),
+            'password.required' => __('citizen.errors.password_required'),
+            'password.min' => __('citizen.errors.password_min'),
+            'password.regex' => __('citizen.errors.password_format'),
+            'password.confirmed' => __('citizen.errors.password_confirmed'),
         ]);
 
-        // The User model's "hashed" cast hashes the password.
+        // The existing User model hashes passwords via its hashed cast.
         $user = User::create($validated);
 
         Auth::login($user);
@@ -56,6 +68,10 @@ class CitizenAuthController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
+        ], [
+            'email.required' => __('citizen.errors.email_required'),
+            'email.email' => __('citizen.errors.email_invalid'),
+            'password.required' => __('citizen.errors.password_required'),
         ]);
 
         if (! Auth::attempt(
@@ -64,7 +80,7 @@ class CitizenAuthController extends Controller
         )) {
             return back()
                 ->withErrors([
-                    'email' => 'The provided credentials are incorrect.',
+                    'email' => __('citizen.invalid_credentials'),
                 ])
                 ->onlyInput('email');
         }
@@ -76,10 +92,18 @@ class CitizenAuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
+        // Remember the language without retaining the login session.
+        $locale = $request->session()->get('locale', 'en');
+
         Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        // Preserve only the allowed language preference.
+        if (in_array($locale, ['en', 'bn'], true)) {
+            $request->session()->put('locale', $locale);
+        }
 
         return redirect()->route('home');
     }

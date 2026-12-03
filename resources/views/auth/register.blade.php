@@ -1,37 +1,39 @@
-
 @extends('layouts.site')
 
-@section('title', 'Create Account | Truth Uncovered')
+@section('title', __('citizen.register_page_title'))
 
 @section('content')
+
 <section class="px-5 py-16">
+
     <div class="mx-auto max-w-lg rounded-3xl
-                border border-slate-200 bg-white p-8 shadow-sm">
+                border border-slate-200 bg-white
+                p-8 shadow-sm">
 
         <p class="text-sm font-bold text-[#07655d]">
-            JOIN TRUTH UNCOVERED
+            {{ __('citizen.register_eyebrow') }}
         </p>
 
         <h1 class="mt-3 text-3xl font-extrabold">
-            Create your account
+            {{ __('citizen.register_heading') }}
         </h1>
 
-        <p class="mt-3 text-sm leading-6 text-slate-600">
-            Register to access your private citizen dashboard.
-            Do not submit actual sensitive incidents while
-            this platform is under development.
+        <p class="mt-3 text-sm leading-7 text-slate-600">
+            {{ __('citizen.register_description') }}
         </p>
 
-        <form method="POST"
-              action="{{ route('register') }}"
-              class="mt-8 space-y-5">
-
+        <form
+            method="POST"
+            action="{{ route('register') }}"
+            class="mt-8 space-y-5"
+        >
             @csrf
 
+            <!-- Name -->
             <div>
                 <label for="name"
                        class="mb-2 block text-sm font-bold">
-                    Full name
+                    {{ __('citizen.full_name') }}
                 </label>
 
                 <input
@@ -48,16 +50,18 @@
                 >
 
                 @error('name')
-                    <p class="mt-2 text-sm text-red-700">
+                    <p role="alert"
+                       class="mt-2 text-sm text-red-700">
                         {{ $message }}
                     </p>
                 @enderror
             </div>
 
+            <!-- Email -->
             <div>
                 <label for="email"
                        class="mb-2 block text-sm font-bold">
-                    Email address
+                    {{ __('citizen.email') }}
                 </label>
 
                 <input
@@ -74,16 +78,18 @@
                 >
 
                 @error('email')
-                    <p class="mt-2 text-sm text-red-700">
+                    <p role="alert"
+                       class="mt-2 text-sm text-red-700">
                         {{ $message }}
                     </p>
                 @enderror
             </div>
 
+            <!-- Password -->
             <div>
                 <label for="password"
                        class="mb-2 block text-sm font-bold">
-                    Password
+                    {{ __('citizen.password') }}
                 </label>
 
                 <input
@@ -99,21 +105,22 @@
                 >
 
                 <p class="mt-2 text-xs text-slate-500">
-                    At least 8 characters, including letters
-                    and numbers.
+                    {{ __('citizen.password_hint') }}
                 </p>
 
                 @error('password')
-                    <p class="mt-2 text-sm text-red-700">
+                    <p role="alert"
+                       class="mt-2 text-sm text-red-700">
                         {{ $message }}
                     </p>
                 @enderror
             </div>
 
+            <!-- Confirm password -->
             <div>
                 <label for="password_confirmation"
                        class="mb-2 block text-sm font-bold">
-                    Confirm password
+                    {{ __('citizen.confirm_password') }}
                 </label>
 
                 <input
@@ -135,18 +142,22 @@
                        px-5 py-3 font-bold text-white
                        hover:bg-[#054f49]"
             >
-                Create Account
+                {{ __('citizen.create_account') }}
             </button>
+
         </form>
 
         <p class="mt-7 text-center text-sm text-slate-600">
-            Already have an account?
+            {{ __('citizen.already_registered') }}
+
             <a href="{{ route('login') }}"
                class="font-bold text-[#07655d] hover:underline">
-                Sign in
+                {{ __('citizen.sign_in') }}
             </a>
         </p>
 
     </div>
+
 </section>
+
 @endsection

@@ -1,7 +1,7 @@
 
 @extends('layouts.site')
 
-@section('title', 'Home | Truth Uncovered')
+@section('title', __('home.page_title'))
 
 @section('content')
 
@@ -15,46 +15,46 @@
         <!-- Hero text -->
         <div>
             <span class="inline-block rounded-full bg-white
-                         px-4 py-2 text-xs font-bold text-[#96602b]
-                         shadow-sm">
-                Built for communities across Bangladesh
+                         px-4 py-2 text-xs font-bold
+                         text-[#96602b] shadow-sm">
+                {{ __('home.community_badge') }}
             </span>
 
             <h1 class="mt-8 text-4xl font-extrabold
                        leading-[1.13] tracking-tight
                        text-[#102f3a] sm:text-5xl xl:text-6xl">
-                Your voice matters.
+
+                {{ __('home.hero_title_one') }}
+
                 <span class="mt-2 block text-[#07655d]">
-                    Your safety comes first.
+                    {{ __('home.hero_title_two') }}
                 </span>
             </h1>
 
             <p class="mt-7 max-w-xl text-lg leading-8
                       text-slate-600">
-                A private starting point to document an incident,
-                follow its review, and understand community-level
-                patterns — without turning unverified claims
-                into public accusations.
+                {{ __('home.hero_description') }}
             </p>
 
             <div class="mt-9 flex flex-wrap gap-3">
+
                 <a href="#how-it-works"
                    class="rounded-xl bg-[#07655d] px-6 py-4
                           font-bold text-white hover:bg-[#054f49]">
-                    Learn how to report
+                    {{ __('home.learn_to_report') }}
                 </a>
 
                 <a href="{{ route('public-reports.index') }}"
                    class="rounded-xl border border-slate-200
                           bg-white px-6 py-4 font-bold
                           text-[#102f3a] hover:border-[#07655d]">
-                    Explore public information
+                    {{ __('home.explore_public') }}
                 </a>
+
             </div>
 
             <p class="mt-5 text-sm text-slate-500">
-                Privacy first. Real report submission is not yet
-                enabled in this development build.
+                {{ __('home.hero_notice') }}
             </p>
         </div>
 
@@ -62,125 +62,161 @@
         <div class="rounded-3xl border border-[#dce8e1]
                     bg-white p-7 shadow-xl shadow-[#123f36]/10">
 
-            <div class="flex items-center justify-between gap-3">
-                
-<h2 class="flex items-center gap-2
-           font-bold text-[#102f3a]">
+            <div class="flex flex-wrap items-center
+                        justify-between gap-3">
 
-    <x-bd-flag class="h-5 w-8"/>
+                <h2 class="flex items-center gap-2
+                           font-bold text-[#102f3a]">
 
-    <span>
-        Bangladesh · Regional overview
-    </span>
+                    <x-bd-flag class="h-5 w-8"/>
 
-</h2>
+                    <span>
+                        {{ __('home.regional_heading') }}
+                    </span>
 
+                </h2>
 
-                <span class="rounded-full bg-[#eff7f2] px-3 py-1
-                             text-xs font-bold text-[#07655d]">
-                    DEMO VIEW
+                <span class="rounded-full bg-[#eff7f2]
+                             px-3 py-1 text-xs font-bold
+                             text-[#07655d]">
+                    {{ __('home.preview_label') }}
                 </span>
+
             </div>
 
             <div class="mt-8 rounded-2xl bg-[#f3f8f5] p-6">
 
                 <div class="grid grid-cols-2 gap-4">
+
                     <div class="rounded-xl bg-white p-5">
+
                         <p class="text-3xl font-extrabold
                                   text-[#07655d]">
-                            8
+                            {{ __('home.divisions_count') }}
                         </p>
+
                         <p class="mt-2 text-sm font-semibold">
-                            Divisions
+                            {{ __('home.divisions') }}
                         </p>
+
                         <p class="mt-1 text-xs text-slate-500">
-                            Bangladesh overview
+                            {{ __('home.bangladesh_overview') }}
                         </p>
+
                     </div>
 
                     <div class="rounded-xl bg-white p-5">
+
                         <p class="text-3xl font-extrabold
                                   text-[#07655d]">
-                            3
+                            {{ __('home.samples_count') }}
                         </p>
+
                         <p class="mt-2 text-sm font-semibold">
-                            Demo summaries
+                            {{ __('home.sample_summaries') }}
                         </p>
+
                         <p class="mt-1 text-xs text-slate-500">
-                            Fictional test records
+                            {{ __('home.fictional_examples') }}
                         </p>
+
                     </div>
+
                 </div>
 
                 <div class="mt-5 space-y-3">
-                    <div class="rounded-xl border border-[#deebe3]
-                                bg-white p-4">
+
+                    <div class="rounded-xl border
+                                border-[#deebe3] bg-white p-4">
+
                         <p class="font-bold">
-                            Review before publication
+                            {{ __('home.review_heading') }}
                         </p>
+
                         <p class="mt-1 text-sm text-slate-500">
-                            Pending reports remain private.
+                            {{ __('home.review_description') }}
                         </p>
+
                     </div>
 
-                    <div class="rounded-xl border border-[#deebe3]
-                                bg-white p-4">
+                    <div class="rounded-xl border
+                                border-[#deebe3] bg-white p-4">
+
                         <p class="font-bold">
-                            Patterns, not accusations
+                            {{ __('home.patterns_heading') }}
                         </p>
+
                         <p class="mt-1 text-sm text-slate-500">
-                            Public summaries require approval.
+                            {{ __('home.patterns_description') }}
                         </p>
+
                     </div>
+
                 </div>
             </div>
 
             <p class="mt-4 text-xs text-slate-500">
-                This panel displays illustrative information,
-                not live incident statistics.
+                {{ __('home.regional_notice') }}
             </p>
+
         </div>
     </div>
 </section>
 
-<!-- Key benefits -->
+<!-- Privacy and benefits -->
 <section id="privacy" class="mx-auto max-w-7xl px-5 py-16">
+
     <div class="grid gap-5 md:grid-cols-3">
 
         <article class="rounded-2xl border border-slate-200
                         bg-white p-7 shadow-sm">
-            <div class="mb-5 text-3xl">🔒</div>
+
+            <div class="mb-5 text-3xl" aria-hidden="true">
+                🔒
+            </div>
+
             <h2 class="text-lg font-bold">
-                Privacy from the start
+                {{ __('home.privacy_heading') }}
             </h2>
+
             <p class="mt-3 leading-7 text-slate-600">
-                Reporters' private information and evidence
-                must not appear in the public directory.
+                {{ __('home.privacy_description') }}
             </p>
+
         </article>
 
         <article class="rounded-2xl border border-slate-200
                         bg-white p-7 shadow-sm">
-            <div class="mb-5 text-3xl">◷</div>
+
+            <div class="mb-5 text-3xl" aria-hidden="true">
+                ◷
+            </div>
+
             <h2 class="text-lg font-bold">
-                Clear review status
+                {{ __('home.status_heading') }}
             </h2>
+
             <p class="mt-3 leading-7 text-slate-600">
-                The planned reporting workflow will help
-                citizens follow cases through review stages.
+                {{ __('home.status_description') }}
             </p>
+
         </article>
 
         <article class="rounded-2xl border border-slate-200
                         bg-white p-7 shadow-sm">
-            <div class="mb-5 text-3xl">▥</div>
+
+            <div class="mb-5 text-3xl" aria-hidden="true">
+                ▥
+            </div>
+
             <h2 class="text-lg font-bold">
-                Useful public information
+                {{ __('home.information_heading') }}
             </h2>
+
             <p class="mt-3 leading-7 text-slate-600">
-                Explore approved summaries while protecting
-                sensitive reporting details.
+                {{ __('home.information_description') }}
             </p>
+
         </article>
 
     </div>
@@ -188,16 +224,17 @@
 
 <!-- How it works -->
 <section id="how-it-works" class="bg-white py-20">
+
     <div class="mx-auto max-w-7xl px-5">
 
         <p class="text-xs font-bold uppercase tracking-[0.2em]
                   text-[#07655d]">
-            How Truth Uncovered works
+            {{ __('home.how_eyebrow') }}
         </p>
 
         <h2 class="mt-4 text-3xl font-extrabold
                    text-[#102f3a] sm:text-4xl">
-            Three steps. A clearer path forward.
+            {{ __('home.how_heading') }}
         </h2>
 
         <div class="mt-10 grid gap-5 md:grid-cols-3">
@@ -205,19 +242,19 @@
             @foreach ([
                 [
                     '01',
-                    'Document',
-                    'Prepare an incident report and provide relevant details.'
+                    __('home.step_one_title'),
+                    __('home.step_one_description'),
                 ],
                 [
                     '02',
-                    'Review',
-                    'Authorized reviewers assess submissions before publication.'
+                    __('home.step_two_title'),
+                    __('home.step_two_description'),
                 ],
                 [
                     '03',
-                    'Understand',
-                    'Explore approved, privacy-safe summaries of reported issues.'
-                ]
+                    __('home.step_three_title'),
+                    __('home.step_three_description'),
+                ],
             ] as [$number, $heading, $description])
 
                 <div class="rounded-2xl border border-slate-200
@@ -235,6 +272,7 @@
                     <p class="mt-3 leading-7 text-slate-600">
                         {{ $description }}
                     </p>
+
                 </div>
 
             @endforeach
@@ -247,30 +285,37 @@
 <section id="public-directory"
          class="mx-auto max-w-7xl px-5 py-20">
 
-    <div class="rounded-3xl bg-[#0d3940] px-8 py-14
-                text-white md:px-14">
+    <div class="rounded-3xl bg-[#0d3940]
+                px-8 py-14 text-white md:px-14">
 
-        <p class="text-xs font-bold uppercase tracking-[0.2em]
-                  text-[#a1e3d6]">
-            Public Verified Report Directory
+        <p class="text-xs font-bold uppercase
+                  tracking-[0.2em] text-[#a1e3d6]">
+            {{ __('home.directory_eyebrow') }}
         </p>
 
-        <h2 class="mt-5 max-w-2xl text-3xl font-extrabold
-                   sm:text-4xl">
-            Understand community concerns responsibly.
+        <h2 class="mt-5 max-w-2xl text-3xl
+                   font-extrabold sm:text-4xl">
+            {{ __('home.directory_heading') }}
         </h2>
 
-        <p class="mt-5 max-w-2xl leading-8 text-slate-200">
-            The directory will let visitors search and filter
-            approved public incident summaries by location,
-            category, and keywords.
+        <p class="mt-5 max-w-2xl leading-8
+                  text-slate-200">
+            {{ __('home.directory_description') }}
         </p>
 
-        <div class="mt-8 inline-flex rounded-xl border
-                    border-white/20 bg-white/10 px-5 py-3
-                    text-sm font-semibold">
-            Full directory interface coming in the next milestone
-        </div>
+        <a href="{{ route('public-reports.index') }}"
+           class="mt-8 inline-flex rounded-xl
+                  bg-white px-6 py-3 font-bold
+                  text-[#07655d] hover:bg-slate-100">
+
+            {{ __('home.browse_reports') }}
+
+            <span class="ml-2" aria-hidden="true">
+                &rarr;
+            </span>
+
+        </a>
+
     </div>
 </section>
 

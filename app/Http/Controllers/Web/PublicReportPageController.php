@@ -28,9 +28,11 @@ class PublicReportPageController extends Controller
             && ! empty($filters['to'])
             && $filters['from'] > $filters['to']
         ) {
+
             throw ValidationException::withMessages([
-                'to' => 'End date must not be earlier than start date.',
+                'to' => __('reports.errors.date_order'),
             ]);
+
         }
 
         // Only approved, published reports are accessible.

@@ -1,35 +1,39 @@
-
 @extends('layouts.site')
 
-@section('title', 'Login | Truth Uncovered')
+@section('title', __('citizen.login_page_title'))
 
 @section('content')
+
 <section class="px-5 py-20">
-    <div class="mx-auto max-w-lg rounded-3xl border
-                border-slate-200 bg-white p-8 shadow-sm">
+
+    <div class="mx-auto max-w-lg rounded-3xl
+                border border-slate-200 bg-white
+                p-8 shadow-sm">
 
         <p class="text-sm font-bold text-[#07655d]">
-            WELCOME BACK
+            {{ __('citizen.login_eyebrow') }}
         </p>
 
         <h1 class="mt-3 text-3xl font-extrabold">
-            Sign in
+            {{ __('citizen.login_heading') }}
         </h1>
 
-        <p class="mt-3 text-sm text-slate-600">
-            Access your Truth Uncovered account securely.
+        <p class="mt-3 text-sm leading-7 text-slate-600">
+            {{ __('citizen.login_description') }}
         </p>
 
-        <form method="POST"
-              action="{{ route('login') }}"
-              class="mt-8 space-y-5">
-
+        <form
+            method="POST"
+            action="{{ route('login') }}"
+            class="mt-8 space-y-5"
+        >
             @csrf
 
+            <!-- Email -->
             <div>
                 <label for="email"
                        class="mb-2 block text-sm font-bold">
-                    Email address
+                    {{ __('citizen.email') }}
                 </label>
 
                 <input
@@ -45,16 +49,18 @@
                 >
 
                 @error('email')
-                    <p class="mt-2 text-sm text-red-700">
+                    <p role="alert"
+                       class="mt-2 text-sm text-red-700">
                         {{ $message }}
                     </p>
                 @enderror
             </div>
 
+            <!-- Password -->
             <div>
                 <label for="password"
                        class="mb-2 block text-sm font-bold">
-                    Password
+                    {{ __('citizen.password') }}
                 </label>
 
                 <input
@@ -69,7 +75,8 @@
                 >
 
                 @error('password')
-                    <p class="mt-2 text-sm text-red-700">
+                    <p role="alert"
+                       class="mt-2 text-sm text-red-700">
                         {{ $message }}
                     </p>
                 @enderror
@@ -77,13 +84,16 @@
 
             <label class="flex items-center gap-3 text-sm
                           text-slate-600">
+
                 <input
                     type="checkbox"
                     name="remember"
                     value="1"
+                    @checked(old('remember'))
                     class="accent-[#07655d]"
                 >
-                Remember me
+
+                {{ __('citizen.remember_me') }}
             </label>
 
             <button
@@ -92,19 +102,22 @@
                        px-5 py-3 font-bold text-white
                        hover:bg-[#054f49]"
             >
-                Login
+                {{ __('citizen.login_button') }}
             </button>
 
         </form>
 
         <p class="mt-7 text-center text-sm text-slate-600">
-            Don't have an account?
+            {{ __('citizen.no_account') }}
+
             <a href="{{ route('register') }}"
                class="font-bold text-[#07655d] hover:underline">
-                Sign up
+                {{ __('citizen.sign_up') }}
             </a>
         </p>
 
     </div>
+
 </section>
+
 @endsection

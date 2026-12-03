@@ -1,10 +1,16 @@
 
 @extends('layouts.site')
 
-@section('title', 'Public Reports | Truth Uncovered')
+@section('title', __('reports.page_title'))
 
 @section('content')
 
+@php
+    $categoryNames = __('reports.category_names');
+    $divisionNames = __('reports.division_names');
+@endphp
+
+<!-- Page introduction -->
 <section class="bg-gradient-to-br from-[#f1f8f4]
                 to-[#e3f0e9] py-16">
 
@@ -12,44 +18,37 @@
 
         <p class="text-sm font-bold uppercase
                   tracking-widest text-[#07655d]">
-            Public information
+            {{ __('reports.eyebrow') }}
         </p>
 
         <h1 class="mt-4 text-4xl font-extrabold
                    text-[#102f3a] sm:text-5xl">
-            Public Verified Report Directory
+            {{ __('reports.heading') }}
         </h1>
 
         <p class="mt-5 max-w-3xl text-lg leading-8
                   text-slate-600">
-            Explore approved public summaries of
-            community concerns across Bangladesh.
-            Search by keyword, category, location,
-            or incident date.
+            {{ __('reports.description') }}
         </p>
 
-        <div class="mt-6 rounded-xl border
-                    border-amber-200 bg-white/80 p-4
-                    text-sm leading-6 text-slate-600">
-
-            Publication approval does not independently
-            establish an allegation as fact.
-            Current example records are fictional.
-            Private reporter identities and evidence
-            are not displayed here.
-
+        <div class="mt-6 rounded-xl border border-amber-200
+                    bg-white/80 p-4 text-sm leading-7
+                    text-slate-600">
+            {{ __('reports.publication_notice') }}
         </div>
+
     </div>
 </section>
 
+<!-- Main directory -->
 <section class="mx-auto max-w-7xl px-5 py-12">
 
-    <!-- Filter panel -->
+    <!-- Search and filters -->
     <div class="rounded-3xl border border-slate-200
                 bg-white p-6 shadow-sm md:p-8">
 
         <h2 class="text-xl font-extrabold">
-            Search public reports
+            {{ __('reports.search_heading') }}
         </h2>
 
         <form
@@ -58,13 +57,11 @@
             class="mt-6 space-y-5"
         >
 
-            <!-- Keyword search -->
+            <!-- Search -->
             <div>
-                <label
-                    for="search"
-                    class="mb-2 block text-sm font-bold"
-                >
-                    Search by keyword
+                <label for="search"
+                       class="mb-2 block text-sm font-bold">
+                    {{ __('reports.search_label') }}
                 </label>
 
                 <input
@@ -73,23 +70,28 @@
                     name="search"
                     maxlength="100"
                     value="{{ $filters['search'] ?? '' }}"
-                    placeholder="Search reports, references, institutions..."
+                    placeholder="{{ __('reports.search_placeholder') }}"
                     class="w-full rounded-xl border
                            border-slate-300 bg-white
                            px-4 py-3 outline-none
                            focus:border-[#07655d]"
                 >
+
+                @error('search')
+                    <p class="mt-2 text-sm text-red-700"
+                       role="alert">
+                        {{ $message }}
+                    </p>
+                @enderror
             </div>
 
             <!-- Category and division -->
             <div class="grid gap-5 md:grid-cols-2">
 
                 <div>
-                    <label
-                        for="category"
-                        class="mb-2 block text-sm font-bold"
-                    >
-                        Category
+                    <label for="category"
+                           class="mb-2 block text-sm font-bold">
+                        {{ __('reports.category') }}
                     </label>
 
                     <select
@@ -99,7 +101,9 @@
                                border-slate-300 bg-white
                                px-4 py-3"
                     >
-                        <option value="">All categories</option>
+                        <option value="">
+                            {{ __('reports.all_categories') }}
+                        </option>
 
                         @foreach ($categories as $category)
                             <option
@@ -108,7 +112,7 @@
                                     ($filters['category'] ?? '') === $category
                                 )
                             >
-                                {{ $category }}
+                                {{ $categoryNames[$category] ?? $category }}
                             </option>
                         @endforeach
 
@@ -116,11 +120,9 @@
                 </div>
 
                 <div>
-                    <label
-                        for="division"
-                        class="mb-2 block text-sm font-bold"
-                    >
-                        Division
+                    <label for="division"
+                           class="mb-2 block text-sm font-bold">
+                        {{ __('reports.division') }}
                     </label>
 
                     <select
@@ -130,7 +132,9 @@
                                border-slate-300 bg-white
                                px-4 py-3"
                     >
-                        <option value="">All divisions</option>
+                        <option value="">
+                            {{ __('reports.all_divisions') }}
+                        </option>
 
                         @foreach ($divisions as $division)
                             <option
@@ -139,24 +143,21 @@
                                     ($filters['division'] ?? '') === $division
                                 )
                             >
-                                {{ $division }}
+                                {{ $divisionNames[$division] ?? $division }}
                             </option>
                         @endforeach
 
                     </select>
                 </div>
-
             </div>
 
-            <!-- Date range -->
+            <!-- Date filters -->
             <div class="grid gap-5 md:grid-cols-2">
 
                 <div>
-                    <label
-                        for="from"
-                        class="mb-2 block text-sm font-bold"
-                    >
-                        Incident date from
+                    <label for="from"
+                           class="mb-2 block text-sm font-bold">
+                        {{ __('reports.date_from') }}
                     </label>
 
                     <input
@@ -169,18 +170,17 @@
                     >
 
                     @error('from')
-                        <p class="mt-2 text-sm text-red-700">
+                        <p class="mt-2 text-sm text-red-700"
+                           role="alert">
                             {{ $message }}
                         </p>
                     @enderror
                 </div>
 
                 <div>
-                    <label
-                        for="to"
-                        class="mb-2 block text-sm font-bold"
-                    >
-                        Incident date to
+                    <label for="to"
+                           class="mb-2 block text-sm font-bold">
+                        {{ __('reports.date_to') }}
                     </label>
 
                     <input
@@ -193,14 +193,15 @@
                     >
 
                     @error('to')
-                        <p class="mt-2 text-sm text-red-700">
+                        <p class="mt-2 text-sm text-red-700"
+                           role="alert">
                             {{ $message }}
                         </p>
                     @enderror
                 </div>
-
             </div>
 
+            <!-- Filter actions -->
             <div class="flex flex-wrap gap-3">
 
                 <button
@@ -209,7 +210,7 @@
                            px-7 py-3 font-bold text-white
                            hover:bg-[#054f49]"
                 >
-                    Apply Filters
+                    {{ __('reports.apply_filters') }}
                 </button>
 
                 <a
@@ -218,9 +219,8 @@
                            bg-white px-7 py-3 font-bold
                            hover:bg-slate-100"
                 >
-                    Reset
+                    {{ __('reports.reset') }}
                 </a>
-
             </div>
         </form>
     </div>
@@ -231,23 +231,21 @@
 
         <div>
             <h2 class="text-2xl font-extrabold">
-                Public reports
+                {{ __('reports.results_heading') }}
             </h2>
 
             <p class="mt-2 text-sm text-slate-500">
-                {{ $reports->total() }}
-                approved public
-                {{ $reports->total() === 1 ? 'summary' : 'summaries' }}
-                found
+                {{ __('reports.results_count', [
+                    'count' => $reports->total(),
+                ]) }}
             </p>
         </div>
 
         <span class="rounded-full bg-[#e8f4ee]
                      px-4 py-2 text-xs font-bold
                      text-[#07655d]">
-            APPROVED FOR PUBLICATION
+            {{ __('reports.published_badge') }}
         </span>
-
     </div>
 
     <!-- Report cards -->
@@ -260,35 +258,35 @@
 
                 <article
                     class="flex h-full flex-col rounded-2xl
-                           border border-slate-200
-                           bg-white p-6 shadow-sm
-                           transition hover:shadow-md"
+                           border border-slate-200 bg-white
+                           p-6 shadow-sm transition
+                           hover:shadow-md"
                 >
 
-                    <div class="flex items-center
+                    <div class="flex flex-wrap items-center
                                 justify-between gap-2">
 
-                        <span
-                            class="rounded-full bg-[#e8f4ee]
-                                   px-3 py-1 text-xs
-                                   font-bold text-[#07655d]"
-                        >
-                            {{ $report->category }}
+                        <span class="rounded-full bg-[#e8f4ee]
+                                     px-3 py-1 text-xs
+                                     font-bold text-[#07655d]">
+                            {{ $categoryNames[$report->category]
+                                ?? $report->category }}
                         </span>
 
                         <span class="text-xs text-slate-500">
                             {{ $report->reference }}
                         </span>
-
                     </div>
 
+                    <!-- Original report title -->
                     <h3 class="mt-5 text-xl font-extrabold
                                leading-snug text-[#102f3a]">
                         {{ $report->title }}
                     </h3>
 
-                    <p class="mt-4 flex-1 text-sm
-                              leading-7 text-slate-600">
+                    <!-- Original approved summary -->
+                    <p class="mt-4 flex-1 text-sm leading-7
+                              text-slate-600">
                         {{ \Illuminate\Support\Str::limit(
                             $report->summary,
                             170
@@ -299,42 +297,53 @@
                                 pt-5 text-sm">
 
                         <p class="font-semibold text-slate-700">
-                            {{ $report->division }}
+                            {{ $divisionNames[$report->division]
+                                ?? $report->division }}
+
                             @if ($report->district)
-                                · {{ $report->district }}
+                                · {{ $divisionNames[$report->district]
+                                    ?? $report->district }}
                             @endif
                         </p>
 
                         @if ($report->incident_date)
                             <p class="mt-2 text-slate-500">
-                                Incident:
-                                {{ $report->incident_date->format('d M Y') }}
+                                {{ __('reports.incident') }}:
+
+                                {{ $report->incident_date
+                                    ->locale(app()->getLocale())
+                                    ->translatedFormat('d F Y') }}
                             </p>
                         @endif
 
                         @if ($report->published_at)
                             <p class="mt-2 text-slate-500">
-                                Published:
-                                {{ $report->published_at->format('d M Y') }}
+                                {{ __('reports.published') }}:
+
+                                {{ $report->published_at
+                                    ->locale(app()->getLocale())
+                                    ->translatedFormat('d F Y') }}
                             </p>
                         @endif
-
                     </div>
 
-                    
-<a
-    href="{{ route('public-reports.show', [
-        'reference' => $report->reference
-    ]) }}"
-    class="mt-5 inline-flex items-center
-           justify-center rounded-xl bg-[#07655d]
-           px-5 py-3 text-sm font-bold text-white
-           transition hover:bg-[#054f49]"
->
-    View Details
-    <span class="ml-2" aria-hidden="true">&rarr;</span>
-</a>
+                    <!-- Details button -->
+                    <a
+                        href="{{ route('public-reports.show', [
+                            'reference' => $report->reference
+                        ]) }}"
+                        class="mt-5 inline-flex items-center
+                               justify-center rounded-xl
+                               bg-[#07655d] px-5 py-3
+                               text-sm font-bold text-white
+                               transition hover:bg-[#054f49]"
+                    >
+                        {{ __('reports.view_details') }}
 
+                        <span class="ml-2" aria-hidden="true">
+                            &rarr;
+                        </span>
+                    </a>
 
                 </article>
 
@@ -342,26 +351,96 @@
 
         </div>
 
-        <!-- Pagination -->
-        <div class="mt-10">
-            {{ $reports->links() }}
-        </div>
+        <!-- Localized pagination -->
+        @if ($reports->hasPages())
+
+            @php
+                $startPage = max(1, $reports->currentPage() - 2);
+                $endPage = min(
+                    $reports->lastPage(),
+                    $reports->currentPage() + 2
+                );
+            @endphp
+
+            <nav
+                class="mt-10 flex flex-wrap items-center
+                       justify-center gap-2"
+                aria-label="{{ __('reports.pagination_label') }}"
+            >
+
+                @if ($reports->onFirstPage())
+                    <span class="rounded-lg border border-slate-200
+                                 px-4 py-2 text-sm text-slate-400">
+                        {{ __('reports.previous') }}
+                    </span>
+                @else
+                    <a
+                        href="{{ $reports->previousPageUrl() }}"
+                        class="rounded-lg border border-slate-300
+                               px-4 py-2 text-sm font-semibold
+                               hover:bg-slate-100"
+                    >
+                        {{ __('reports.previous') }}
+                    </a>
+                @endif
+
+                @for ($page = $startPage; $page <= $endPage; $page++)
+
+                    <a
+                        href="{{ $reports->url($page) }}"
+                        @if ($page === $reports->currentPage())
+                            aria-current="page"
+                        @endif
+                        class="rounded-lg border px-4 py-2
+                               text-sm font-bold
+                               {{ $page === $reports->currentPage()
+                                   ? 'border-[#07655d] bg-[#07655d] text-white'
+                                   : 'border-slate-300 hover:bg-slate-100' }}"
+                    >
+                        {{ $page }}
+                    </a>
+
+                @endfor
+
+                @if ($reports->hasMorePages())
+                    <a
+                        href="{{ $reports->nextPageUrl() }}"
+                        class="rounded-lg border border-slate-300
+                               px-4 py-2 text-sm font-semibold
+                               hover:bg-slate-100"
+                    >
+                        {{ __('reports.next') }}
+                    </a>
+                @else
+                    <span class="rounded-lg border border-slate-200
+                                 px-4 py-2 text-sm text-slate-400">
+                        {{ __('reports.next') }}
+                    </span>
+                @endif
+
+            </nav>
+
+            <p class="mt-3 text-center text-xs text-slate-500">
+                {{ __('reports.page_number', [
+                    'current' => $reports->currentPage(),
+                    'last' => $reports->lastPage(),
+                ]) }}
+            </p>
+
+        @endif
 
     @else
 
         <!-- Empty results -->
-        <div class="mt-8 rounded-3xl border
-                    border-slate-200 bg-white
-                    px-6 py-16 text-center">
+        <div class="mt-8 rounded-3xl border border-slate-200
+                    bg-white px-6 py-16 text-center">
 
             <h3 class="text-2xl font-extrabold">
-                No matching reports found
+                {{ __('reports.empty_heading') }}
             </h3>
 
-            <p class="mx-auto mt-4 max-w-md
-                      text-slate-600">
-                Try another keyword, category, division,
-                or date range.
+            <p class="mx-auto mt-4 max-w-md text-slate-600">
+                {{ __('reports.empty_description') }}
             </p>
 
             <a
@@ -370,7 +449,7 @@
                        bg-[#07655d] px-6 py-3
                        font-bold text-white"
             >
-                Clear Filters
+                {{ __('reports.clear_filters') }}
             </a>
 
         </div>
