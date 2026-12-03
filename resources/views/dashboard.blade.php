@@ -69,6 +69,24 @@
                 {{ __('dashboard.account_status') }}
             </p>
 
+            <!-- Public Report Directory navigation -->
+            <a
+                href="{{ route('public-reports.index') }}"
+                class="mt-6 inline-flex items-center
+                       justify-center rounded-xl
+                       bg-[#07655d] px-6 py-3
+                       text-sm font-bold text-white
+                       transition hover:bg-[#054f49]
+                       focus:outline-none focus:ring-2
+                       focus:ring-[#07655d] focus:ring-offset-2"
+            >
+                {{ __('dashboard.browse_public_reports') }}
+
+                <span class="ml-2" aria-hidden="true">
+                    &rarr;
+                </span>
+            </a>
+
         </div>
 
     </div>

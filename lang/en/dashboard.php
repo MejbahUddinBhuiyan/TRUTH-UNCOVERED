@@ -15,4 +15,5 @@ return [
     'account_status' => 'Account access is now available.',
 
     'sign_out' => 'Sign out',
+    'browse_public_reports' => 'Browse Public Reports',
 ];
