@@ -133,6 +133,13 @@
                     {{ __('ui.public_reports') }}
                 </a>
 
+                <a
+                    href="{{ route('trust.dashboard') }}"
+                    class="hover:text-[#07655d]"
+                >
+                    {{ __('trust.nav') }}
+                </a>
+
             </nav>
 
             <!-- Desktop right-side controls -->
@@ -257,6 +264,10 @@
 
                     <a href="{{ route('public-reports.index') }}">
                         {{ __('ui.public_reports') }}
+                    </a>
+
+                    <a href="{{ route('trust.dashboard') }}">
+                        {{ __('trust.nav') }}
                     </a>
 
                     <!-- Mobile language selector -->

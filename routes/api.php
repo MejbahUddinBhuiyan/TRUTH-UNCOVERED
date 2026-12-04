@@ -71,3 +71,6 @@ Route::prefix('v1/public')->group(function () {
         [PublicCaseController::class, 'filters']
     );
 });
+
+// Community Trust Score module (Module 3, Member-3).
+require __DIR__.'/trust_api.php';

@@ -58,3 +58,6 @@ Route::post(
 )
     ->middleware('throttle:20,1')
     ->name('language.update');
+
+// Community Trust Score module (Module 3, Member-3).
+require __DIR__.'/trust_web.php';
