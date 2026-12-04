@@ -140,6 +140,22 @@
                     {{ __('trust.nav') }}
                 </a>
 
+                @auth
+                    <a
+                        href="{{ route('reports.create') }}"
+                        class="hover:text-[#07655d]"
+                    >
+                        {{ __('ui.report_incident') }}
+                    </a>
+
+                    <a
+                        href="{{ route('reports.index') }}"
+                        class="hover:text-[#07655d]"
+                    >
+                        {{ __('ui.my_reports') }}
+                    </a>
+                @endauth
+
             </nav>
 
             <!-- Desktop right-side controls -->
@@ -269,6 +285,16 @@
                     <a href="{{ route('trust.dashboard') }}">
                         {{ __('trust.nav') }}
                     </a>
+
+                    @auth
+                        <a href="{{ route('reports.create') }}">
+                            {{ __('ui.report_incident') }}
+                        </a>
+
+                        <a href="{{ route('reports.index') }}">
+                            {{ __('ui.my_reports') }}
+                        </a>
+                    @endauth
 
                     <!-- Mobile language selector -->
                     <form

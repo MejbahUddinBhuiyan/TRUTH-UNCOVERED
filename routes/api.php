@@ -74,3 +74,6 @@ Route::prefix('v1/public')->group(function () {
 
 // Community Trust Score module (Module 3, Member-3).
 require __DIR__.'/trust_api.php';
+
+// Citizen Report Making module (Module 1, Member-4).
+require __DIR__.'/report_api.php';

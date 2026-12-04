@@ -61,3 +61,6 @@ Route::post(
 
 // Community Trust Score module (Module 3, Member-3).
 require __DIR__.'/trust_web.php';
+
+// Citizen Report Making module (Module 1, Member-4).
+require __DIR__.'/report_web.php';

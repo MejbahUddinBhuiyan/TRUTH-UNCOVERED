@@ -11,6 +11,8 @@ return [
     'how_it_works' => 'How it works',
     'privacy' => 'Privacy',
     'public_reports' => 'Public reports',
+    'report_incident' => 'Report incident',
+    'my_reports' => 'My reports',
 
     'login' => 'Login',
     'sign_up' => 'Sign Up',

@@ -69,23 +69,49 @@
                 {{ __('dashboard.account_status') }}
             </p>
 
-            <!-- Public Report Directory navigation -->
-            <a
-                href="{{ route('public-reports.index') }}"
-                class="mt-6 inline-flex items-center
-                       justify-center rounded-xl
-                       bg-[#07655d] px-6 py-3
-                       text-sm font-bold text-white
-                       transition hover:bg-[#054f49]
-                       focus:outline-none focus:ring-2
-                       focus:ring-[#07655d] focus:ring-offset-2"
-            >
-                {{ __('dashboard.browse_public_reports') }}
+            @php
+                $userDraftCount = auth()->user()->reports()->where('status', 'draft')->count();
+                $userSubmittedCount = auth()->user()->reports()->where('status', '!=', 'draft')->count();
+            @endphp
 
-                <span class="ml-2" aria-hidden="true">
-                    &rarr;
+            <div class="mt-4 flex flex-wrap gap-3 text-xs font-bold">
+                <span class="rounded-full bg-slate-100 px-3 py-1.5 text-slate-700">
+                    {{ __('dashboard.drafts_count', ['count' => $userDraftCount]) }}
                 </span>
-            </a>
+                <span class="rounded-full bg-[#e6f4ef] px-3 py-1.5 text-[#07655d]">
+                    {{ __('dashboard.submitted_count', ['count' => $userSubmittedCount]) }}
+                </span>
+            </div>
+
+            <div class="mt-6 flex flex-wrap gap-3">
+                <a
+                    href="{{ route('reports.create') }}"
+                    class="inline-flex items-center justify-center rounded-xl
+                           bg-[#07655d] px-5 py-3 text-sm font-bold text-white
+                           transition hover:bg-[#054f49]"
+                >
+                    {{ __('dashboard.create_report_cta') }} &rarr;
+                </a>
+
+                <a
+                    href="{{ route('reports.index') }}"
+                    class="inline-flex items-center justify-center rounded-xl
+                           border border-slate-300 bg-white px-5 py-3 text-sm
+                           font-bold text-[#102f3a] transition hover:border-[#07655d]"
+                >
+                    {{ __('dashboard.my_reports_cta') }}
+                </a>
+
+                <!-- Public Report Directory navigation -->
+                <a
+                    href="{{ route('public-reports.index') }}"
+                    class="inline-flex items-center justify-center rounded-xl
+                           border border-slate-200 bg-slate-50 px-5 py-3
+                           text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+                >
+                    {{ __('dashboard.browse_public_reports') }}
+                </a>
+            </div>
 
         </div>
 

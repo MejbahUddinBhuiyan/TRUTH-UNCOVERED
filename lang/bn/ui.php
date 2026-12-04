@@ -11,6 +11,8 @@ return [
     'how_it_works' => 'যেভাবে কাজ করে',
     'privacy' => 'গোপনীয়তা',
     'public_reports' => 'প্রকাশিত প্রতিবেদন',
+    'report_incident' => 'অভিযোগ জানান',
+    'my_reports' => 'আমার প্রতিবেদন',
 
     'login' => 'লগইন',
     'sign_up' => 'নিবন্ধন',

@@ -11,8 +11,12 @@ return [
     'email_address' => 'Email address',
 
     'workspace_heading' => 'Reporting workspace',
-    'workspace_description' => 'Report creation, submission tracking, and additional citizen reporting features will be connected in upcoming milestones.',
+    'workspace_description' => 'Create incident reports, save private drafts, submit cases for review, and track your status updates.',
     'account_status' => 'Account access is now available.',
+    'create_report_cta' => 'Create New Report',
+    'my_reports_cta' => 'My Reports',
+    'drafts_count' => ':count saved drafts',
+    'submitted_count' => ':count submitted reports',
 
     'sign_out' => 'Sign out',
     'browse_public_reports' => 'Browse Public Reports',

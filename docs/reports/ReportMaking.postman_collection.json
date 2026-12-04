@@ -1,0 +1,257 @@
+{
+  "info": {
+    "name": "Truth Uncovered — Report Making API (Sarika 22201794)",
+    "description": "CSE471 Group 7 · Module 1 Member-4 (Irfath Ara Sarika, ID: 22201794). Run `php artisan serve --port=1794`, seed with `php artisan db:seed --class=ReportDemoSeeder`, and generate tokens with `php artisan report:token citizen-demo@example.test`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:1794"
+    },
+    {
+      "key": "citizen_token",
+      "value": "PASTE_CITIZEN_DEMO_TOKEN"
+    },
+    {
+      "key": "peer_token",
+      "value": "PASTE_CITIZEN_PEER_TOKEN"
+    },
+    {
+      "key": "report_uuid",
+      "value": ""
+    },
+    {
+      "key": "submitted_uuid",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Draft Lifecycle",
+      "item": [
+        {
+          "name": "Create Draft Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "if (body.data && body.data.uuid) { pm.collectionVariables.set('report_uuid', body.data.uuid); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{citizen_token}}", "type": "string" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Fictional Service Desk Delay\",\n  \"category\": \"Bribery\",\n  \"division\": \"Dhaka\",\n  \"district\": \"Gazipur\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/reports"
+          }
+        },
+        {
+          "name": "Update Draft Report",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{citizen_token}}", "type": "string" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Fictional detailed narrative added before submission explaining an unauthorized fee demand.\",\n  \"incident_date\": \"2026-12-01\",\n  \"incident_time\": \"11:15\",\n  \"upazila_or_location\": \"Tongi Service Zone\",\n  \"institution_name\": \"Example Municipal Office (Fictional)\",\n  \"identity_preference\": \"anonymous\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/reports/{{report_uuid}}"
+          }
+        },
+        {
+          "name": "Submit Draft Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has TU-REP reference', () => pm.expect(body.data.reference).to.match(/^TU-REP-\\d{4}-\\d{6}$/));",
+                  "if (body.data && body.data.uuid) { pm.collectionVariables.set('submitted_uuid', body.data.uuid); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{citizen_token}}", "type": "string" }]
+            },
+            "url": "{{base_url}}/api/v1/reports/{{report_uuid}}/submit"
+          }
+        },
+        {
+          "name": "Create & Delete Disposable Draft",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{citizen_token}}", "type": "string" }]
+            },
+            "url": "{{base_url}}/api/v1/reports/{{report_uuid}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Direct Submission & Listing",
+      "item": [
+        {
+          "name": "Create and Immediately Submit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "if (body.data && body.data.uuid) { pm.collectionVariables.set('submitted_uuid', body.data.uuid); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{citizen_token}}", "type": "string" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"submit\": true,\n  \"title\": \"Fictional Public Roadway Hazard\",\n  \"category\": \"Hazard\",\n  \"description\": \"Fictional description of an open manhole cover near a school intersection creating a safety hazard.\",\n  \"incident_date\": \"2026-12-02\",\n  \"division\": \"Dhaka\",\n  \"district\": \"Dhaka\",\n  \"upazila_or_location\": \"Mirpur Section 10\",\n  \"institution_name\": \"Example City Zone (Fictional)\",\n  \"identity_preference\": \"pseudonymous\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/reports"
+          }
+        },
+        {
+          "name": "List My Reports",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{citizen_token}}", "type": "string" }]
+            },
+            "url": "{{base_url}}/api/v1/reports/my?per_page=10"
+          }
+        },
+        {
+          "name": "Get Report Details & Timeline",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{citizen_token}}", "type": "string" }]
+            },
+            "url": "{{base_url}}/api/v1/reports/{{submitted_uuid}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Security & Validation Guards",
+      "item": [
+        {
+          "name": "Unauthenticated Access (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "auth": { "type": "noauth" },
+            "url": "{{base_url}}/api/v1/reports/my"
+          }
+        },
+        {
+          "name": "Reject Status Spoofing (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{citizen_token}}", "type": "string" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"submit\": true,\n  \"title\": \"Attempted Verified Status\",\n  \"category\": \"Corruption\",\n  \"description\": \"Fictional payload testing that citizens cannot set status to verified.\",\n  \"incident_date\": \"2026-12-01\",\n  \"division\": \"Dhaka\",\n  \"district\": \"Dhaka\",\n  \"identity_preference\": \"anonymous\",\n  \"status\": \"verified\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/reports"
+          }
+        },
+        {
+          "name": "Reject Duplicate Submission (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{citizen_token}}", "type": "string" }]
+            },
+            "url": "{{base_url}}/api/v1/reports/{{submitted_uuid}}/submit"
+          }
+        },
+        {
+          "name": "Reject Cross-User Access (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{peer_token}}", "type": "string" }]
+            },
+            "url": "{{base_url}}/api/v1/reports/{{submitted_uuid}}"
+          }
+        }
+      ]
+    }
+  ]
+}
