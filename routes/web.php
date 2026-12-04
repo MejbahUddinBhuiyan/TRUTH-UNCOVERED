@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\Auth\CitizenAuthController;
@@ -64,3 +63,6 @@ require __DIR__.'/trust_web.php';
 
 // Citizen Report Making module (Module 1, Member-4).
 require __DIR__.'/report_web.php';
+
+// Encrypted Evidence Vault module (Member-2).
+require __DIR__.'/evidence_web.php';

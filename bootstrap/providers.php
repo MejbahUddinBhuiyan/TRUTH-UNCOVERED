@@ -1,9 +1,11 @@
 <?php
 
 use App\Providers\AppServiceProvider;
+use App\Providers\EvidenceServiceProvider;
 use App\Providers\TrustServiceProvider;
 
 return [
     AppServiceProvider::class,
     TrustServiceProvider::class,
+    EvidenceServiceProvider::class,
 ];
