@@ -42,6 +42,9 @@
                 {{ auth()->user()->name }}
             </p>
 
+            {{-- Verified Citizen badge (Member-3) --}}
+            <x-verified-citizen-badge :user="auth()->user()" class="mt-3" />
+
             <p class="mt-5 text-sm text-slate-500">
                 {{ __('dashboard.email_address') }}
             </p>
@@ -116,6 +119,9 @@
         </div>
 
     </div>
+
+    {{-- Verified Citizen badge status (Member-3) --}}
+    @include('citizen.verification.partials._dashboard-card')
 
     <!-- Logout -->
     <form

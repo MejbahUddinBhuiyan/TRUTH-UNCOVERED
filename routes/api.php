@@ -79,3 +79,6 @@ require __DIR__.'/report_api.php';
 
 // Encrypted Evidence Vault module (Member-2).
 require __DIR__.'/evidence_api.php';
+
+// Anonymous Reporting and Verified Citizen Badge (Member-3).
+require __DIR__.'/verification_api.php';

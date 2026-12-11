@@ -113,6 +113,9 @@
                     </dd>
                 </div>
 
+                <!-- Reporter (Member-3): server-side label only, never an identity -->
+                @include('citizen.verification.partials._public-reporter', ['reference' => $report->reference])
+
                 <!-- Category -->
                 <div>
                     <dt class="text-sm text-slate-500">

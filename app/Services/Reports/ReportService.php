@@ -253,7 +253,19 @@ class ReportService
 
         $validator = Validator::make($data, self::submissionRules());
 
-        $validator->after(function ($validator) use ($data): void {
+        $validator->after(function ($validator) use ($data, $report): void {
+            // Verified Citizen attribution (Member-3): only while the owner
+            // holds a current badge. Never trusted from the client.
+            if (
+                $data['identity_preference'] === IdentityDisplayMode::VerifiedCitizen->value
+                && ! ($report->user?->isVerifiedCitizen() ?? false)
+            ) {
+                $validator->errors()->add(
+                    'identity_preference',
+                    __('verification.errors.verified_mode_requires_badge')
+                );
+            }
+
             if (
                 ! empty($data['division'])
                 && ! empty($data['district'])
