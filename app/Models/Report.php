@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
@@ -89,6 +90,21 @@ class Report extends Model
         return $this->hasMany(ReportStatusHistory::class)
             ->orderBy('created_at')
             ->orderBy('id');
+    }
+
+    public function evidenceItems(): HasMany
+    {
+        return $this->hasMany(EvidenceItem::class);
+    }
+
+    public function publicationReview(): HasOne
+    {
+        return $this->hasOne(PublicationReview::class);
+    }
+
+    public function publicSummary(): HasOne
+    {
+        return $this->hasOne(PublicCaseSummary::class, 'reference', 'reference');
     }
 
     public function isDraft(): bool

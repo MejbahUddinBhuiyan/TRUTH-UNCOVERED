@@ -222,7 +222,7 @@
                 @else
 
                     <a
-                        href="{{ route('dashboard') }}"
+                        href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}"
                         class="rounded-xl px-4 py-3 text-sm
                                font-bold text-[#07655d]
                                hover:bg-slate-100"
@@ -354,10 +354,10 @@
                     @else
 
                         <a
-                            href="{{ route('dashboard') }}"
+                            href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}"
                             class="font-bold text-[#07655d]"
                         >
-                            {{ __('ui.dashboard') }}
+                            {{ auth()->user()->isAdmin() ? __('ui.admin_dashboard') : __('ui.dashboard') }}
                         </a>
 
                         <form
