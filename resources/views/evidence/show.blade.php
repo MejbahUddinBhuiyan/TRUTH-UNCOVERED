@@ -73,7 +73,7 @@
                             <span class="text-slate-600">
                                 {{ $log->user?->name ?? __('evidence.custody.system') }}
                                 &middot; {{ strtoupper($log->channel) }}
-                                &middot; {{ $log->created_at->locale(app()->getLocale())->translatedFormat('d F Y, H:i:s') }}
+                                &middot; {{ $log->created_at->copy()->timezone('Asia/Dhaka')->locale(app()->getLocale())->translatedFormat('d F Y, H:i:s') }}
                             </span>
                         </li>
                     @endforeach
@@ -97,7 +97,7 @@
                     <div>
                         <dt class="text-xs text-slate-500">{{ __('evidence.show.uploaded_at') }}</dt>
                         <dd class="mt-0.5 font-semibold">
-                            {{ $item->created_at->locale(app()->getLocale())->translatedFormat('d F Y, H:i') }}
+                            {{ $item->created_at->copy()->timezone('Asia/Dhaka')->locale(app()->getLocale())->translatedFormat('d F Y, H:i') }}
                         </dd>
                     </div>
                     @if ($item->description)

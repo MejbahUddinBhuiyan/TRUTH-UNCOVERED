@@ -7,6 +7,7 @@
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
+    <link rel="stylesheet" href="{{ asset('notifications.css') }}">
 </head>
 <body class="admin-workspace min-h-screen bg-[#f5f8f7] font-sans text-[#102f3a]" data-submitting-label="{{ __('admin.common.saving') }}">
 <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:p-4 focus:font-bold">{{ __('admin.common.skip') }}</a>
@@ -58,5 +59,6 @@
     </div>
     <footer class="border-t border-slate-200 bg-white"><div class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-6 py-5 text-xs text-slate-500"><span>&copy; {{ date('Y') }} Truth Uncovered</span><span>{{ __('admin.common.footer') }}</span></div></footer>
 </div>
+    @include('partials.toast-flash')
 </body>
 </html>

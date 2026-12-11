@@ -91,7 +91,7 @@
                         <p class="text-xs text-slate-500">
                             {{ $item->humanSize() }}
                             &middot;
-                            {{ $item->created_at->locale(app()->getLocale())->translatedFormat('d F Y, H:i') }}
+                            {{ $item->created_at->copy()->timezone('Asia/Dhaka')->locale(app()->getLocale())->translatedFormat('d F Y, H:i') }}
                             &middot;
                             <span class="font-mono">SHA-256 {{ substr($item->sha256, 0, 12) }}…</span>
                         </p>

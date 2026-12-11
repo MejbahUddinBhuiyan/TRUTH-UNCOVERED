@@ -158,7 +158,7 @@
                     {{ $t['submitted_at'] }}
                 </p>
                 <p class="mt-1 font-semibold">
-                    {{ $report->submitted_at?->format('d M Y, h:i A') ?? '—' }}
+                    {{ $report->submitted_at?->copy()->timezone('Asia/Dhaka')->format('d M Y, h:i A') ?? '—' }}
                 </p>
             </div>
 
@@ -356,7 +356,7 @@
                     </p>
 
                     <p class="mt-2 text-xs text-slate-500">
-                        {{ $history->created_at?->format('d M Y, h:i A') }}
+                        {{ $history->created_at?->copy()->timezone('Asia/Dhaka')->format('d M Y, h:i A') }}
 
                         @if ($history->actor)
                             &middot;

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <meta name="theme-color" content="#07655d">
+
+    <meta
+        name="robots"
+        content="noindex, nofollow"
+    >
+
+    <title>Offline Reporting | Truth Uncovered</title>
+
+    <link
+        rel="manifest"
+        href="/manifest.webmanifest"
+    >
+
+    <link
+        rel="icon"
+        href="/icons/icon-192.png"
+        type="image/png"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/offline-report.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/offline-dashboard.css"
+    >
+
+    <link rel="stylesheet" href="/notifications.css">
+</head>
+
+<body class="tu-offline-page">
+
+    <main class="tu-offline-shell">
+
+        <header class="tu-offline-brand">
+
+            <img
+                src="/icons/icon-192.png"
+                width="48"
+                height="48"
+                alt=""
+            >
+
+            <strong>
+                Truth Uncovered
+            </strong>
+
+        </header>
+
+        <section
+            class="tu-offline-panel"
+            data-offline-workspace
+            data-offline-mode="standalone"
+        >
+            <p role="status">
+                Loading offline workspace…
+            </p>
+        </section>
+
+        <noscript>
+
+            <p>
+                Enable JavaScript to use offline reporting.
+            </p>
+
+            <p lang="bn">
+                অফলাইন রিপোর্টিং ব্যবহারের জন্য
+                জাভাস্ক্রিপ্ট চালু করুন।
+            </p>
+
+        </noscript>
+
+        <footer class="tu-offline-footer">
+
+            Truth Uncovered
+
+        </footer>
+
+    </main>
+
+    <script
+        type="module"
+        src="/build/offline/pwa.js"
+    ></script>
+
+    <script
+        type="module"
+        src="/build/offline/workspace.js"
+    ></script>
+
+</body>
+
+</html>

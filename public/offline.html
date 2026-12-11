@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <meta name="theme-color" content="#07655d">
+
+    <title>Offline | Truth Uncovered</title>
+
+    <link
+        rel="manifest"
+        href="/manifest.webmanifest"
+    >
+
+    <link
+        rel="icon"
+        href="/icons/icon-192.png"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/offline-report.css"
+    >
+
+    <style>
+        body {
+            display: grid;
+            place-items: center;
+        }
+
+        .fallback-card {
+            width: 100%;
+            max-width: 560px;
+            margin: auto;
+        }
+
+        .fallback-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .fallback-header .tu-offline-brand {
+            margin-bottom: 0;
+        }
+
+        .fallback-header .tu-language {
+            margin-bottom: 0;
+        }
+
+        .offline-symbol {
+            display: grid;
+            place-items: center;
+            width: 56px;
+            height: 56px;
+            border-radius: 15px;
+            background: #edf5ef;
+            color: #07655d;
+            margin: 26px 0 16px;
+        }
+
+        .offline-symbol svg {
+            width: 30px;
+            height: 30px;
+        }
+
+        .fallback-card h2 {
+            margin: 18px 0 10px;
+        }
+
+        .fallback-actions {
+            display: grid;
+            gap: 12px;
+            margin-top: 22px;
+        }
+    </style>
+
+</head>
+
+<body class="tu-offline-page">
+
+    <main class="tu-offline-panel fallback-card">
+
+        <header class="fallback-header">
+
+            <div class="tu-offline-brand">
+
+                <img
+                    src="/icons/icon-192.png"
+                    alt=""
+                    width="48"
+                    height="48"
+                >
+
+                <strong>Truth Uncovered</strong>
+
+            </div>
+
+            <div class="tu-language">
+
+                <button
+                    type="button"
+                    data-lang="en"
+                    aria-pressed="true"
+                >
+                    EN
+                </button>
+
+                <button
+                    type="button"
+                    data-lang="bn"
+                    aria-pressed="false"
+                >
+                    বাংলা
+                </button>
+
+            </div>
+
+        </header>
+
+        <div class="offline-symbol">
+
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+            >
+                <path d="M2 2l20 20"/>
+                <path d="M8.5 16.5a5 5 0 0 1 7 0"/>
+                <path d="M2 8.8a16 16 0 0 1 4.5-2.9"/>
+                <path d="M10.3 5.1A16 16 0 0 1 22 8.8"/>
+                <path d="M5 12a10 10 0 0 1 5.4-2.7"/>
+                <path d="M14.4 9.3A10 10 0 0 1 19 12"/>
+                <circle cx="12" cy="20" r="0.7"/>
+            </svg>
+
+        </div>
+
+        <span
+            class="tu-connection"
+            id="connection-status"
+            role="status"
+            aria-live="polite"
+        ></span>
+
+        <h2 data-t="heading">
+            You are offline
+        </h2>
+
+        <p class="tu-muted" data-t="description"></p>
+
+        <div class="tu-notice" data-t="notice"></div>
+
+        <div class="fallback-actions">
+
+            <a
+                class="tu-button"
+                href="/offline-report.html?view=new"
+                data-t="workspace"
+            ></a>
+
+            <a
+                class="tu-secondary"
+                href="/offline-report.html?view=drafts"
+                data-t="drafts"
+            ></a>
+
+            <button
+                type="button"
+                class="tu-secondary"
+                id="retry"
+                data-t="retry"
+            ></button>
+
+        </div>
+
+        <hr class="tu-divider">
+
+        <footer
+            class="tu-offline-footer"
+            data-t="footer"
+        ></footer>
+
+    </main>
+
+    <script>
+        'use strict';
+
+        const LANGUAGE_KEY =
+            'truth-uncovered-language';
+
+        const translations = {
+            en: {
+                title: 'Offline | Truth Uncovered',
+
+                heading: 'You are offline',
+
+                description:
+                    'The requested page could not be reached. Reconnect and try again, or open your offline reporting workspace.',
+
+                notice:
+                    'Create a local encrypted vault offline, or unlock a vault already on this device. No account is needed to save local drafts. The application must have been downloaded during an earlier online visit. Saving locally does not submit a report.',
+
+                workspace:
+                    'Create offline report',
+
+                drafts: 'Open saved offline drafts',
+
+                retry:
+                    'Try again',
+
+                online:
+                    'Checking the server…',
+
+                reachable: 'Server reachable. Sign in to synchronize.',
+                authenticated: 'Server reachable. Citizen sign-in verified.',
+                unreachable: 'Network available, but the server is unreachable.',
+
+                offline:
+                    'Connection unavailable',
+
+                footer:
+                    'Truth Uncovered',
+            },
+
+            bn: {
+                title: 'অফলাইন | Truth Uncovered',
+
+                heading:
+                    'আপনি অফলাইনে আছেন',
+
+                description:
+                    'অনুরোধ করা পৃষ্ঠাটি খোলা যায়নি। সংযোগ ফিরে এলে আবার চেষ্টা করুন অথবা অফলাইন রিপোর্টিং ওয়ার্কস্পেস খুলুন।',
+
+                notice:
+                    'অফলাইনেই স্থানীয় এনক্রিপ্ট করা ভল্ট তৈরি করুন অথবা এই ডিভাইসের ভল্ট খুলুন। স্থানীয় খসড়া সংরক্ষণে অ্যাকাউন্ট লাগে না। অ্যাপটি আগের কোনো অনলাইন ভিজিটে ডাউনলোড হয়ে থাকতে হবে। স্থানীয়ভাবে সংরক্ষণ করলে রিপোর্ট জমা হয় না।',
+
+                workspace:
+                    'অফলাইন রিপোর্ট তৈরি করুন',
+
+                drafts: 'সংরক্ষিত অফলাইন খসড়া খুলুন',
+
+                retry:
+                    'আবার চেষ্টা করুন',
+
+                online:
+                    'সার্ভার পরীক্ষা করা হচ্ছে…',
+
+                reachable: 'সার্ভারে সংযোগ আছে। সমন্বয়ের জন্য সাইন ইন করুন।',
+                authenticated: 'সার্ভারে সংযোগ আছে। নাগরিকের সাইন ইন যাচাইকৃত।',
+                unreachable: 'নেটওয়ার্ক আছে, কিন্তু সার্ভারে পৌঁছানো যাচ্ছে না।',
+
+                offline:
+                    'ইন্টারনেট সংযোগ নেই',
+
+                footer:
+                    'Truth Uncovered',
+            },
+        };
+
+        let language = 'en';
+
+        try {
+            if (
+                localStorage.getItem(LANGUAGE_KEY) === 'bn'
+            ) {
+                language = 'bn';
+            }
+        } catch {
+            // Use English when preferences are unavailable.
+        }
+
+        let probeGeneration = 0;
+        let activeProbe = null;
+
+        async function updateConnection() {
+            const generation = ++probeGeneration;
+            activeProbe?.abort();
+            const status = document.getElementById(
+                'connection-status',
+            );
+
+            status.dataset.online =
+                String(navigator.onLine);
+
+            status.textContent =
+                translations[language][
+                    navigator.onLine
+                        ? 'online'
+                        : 'offline'
+                ];
+
+            if (!navigator.onLine) return;
+            activeProbe = new AbortController();
+            const timeout = setTimeout(() => activeProbe.abort(), 5000);
+            try {
+                const response = await fetch('/reports/offline-context', {
+                    credentials: 'same-origin', cache: 'no-store',
+                    headers: { Accept: 'application/json' }, signal: activeProbe.signal,
+                });
+                if (!response.ok || response.redirected) throw new Error('Unavailable');
+                const context = await response.json();
+                if (!Object.hasOwn(context, 'owner')) throw new Error('Invalid context');
+                if (generation === probeGeneration) {
+                    status.textContent = translations[language][typeof context.owner === 'string' ? 'authenticated' : 'reachable'];
+                }
+            } catch {
+                if (generation === probeGeneration) status.textContent = translations[language].unreachable;
+            } finally {
+                clearTimeout(timeout);
+            }
+        }
+
+        function translate() {
+            const content =
+                translations[language];
+
+            document.documentElement.lang =
+                language;
+
+            document.title = content.title;
+
+            document.querySelectorAll(
+                '[data-t]',
+            ).forEach((element) => {
+                element.textContent =
+                    content[element.dataset.t];
+            });
+
+            document.querySelectorAll(
+                '[data-lang]',
+            ).forEach((button) => {
+                button.setAttribute(
+                    'aria-pressed',
+
+                    String(
+                        button.dataset.lang === language,
+                    ),
+                );
+            });
+
+            try {
+                localStorage.setItem(
+                    LANGUAGE_KEY,
+                    language,
+                );
+            } catch {
+                // The current language remains usable.
+            }
+
+            updateConnection();
+        }
+
+        document.querySelectorAll(
+            '[data-lang]',
+        ).forEach((button) => {
+            button.addEventListener('click', () => {
+                language =
+                    button.dataset.lang === 'bn'
+                        ? 'bn'
+                        : 'en';
+
+                translate();
+            });
+        });
+
+        document.getElementById(
+            'retry',
+        ).addEventListener('click', () => {
+            if (
+                window.location.pathname === '/offline.html'
+            ) {
+                window.location.assign('/');
+
+                return;
+            }
+
+            window.location.reload();
+        });
+
+        window.addEventListener(
+            'online',
+            updateConnection,
+        );
+
+        window.addEventListener(
+            'offline',
+            updateConnection,
+        );
+
+        translate();
+    </script>
+
+</body>
+
+</html>
