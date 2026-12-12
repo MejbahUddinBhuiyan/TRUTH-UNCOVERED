@@ -37,3 +37,14 @@ yarn-error.log
 
 # Local review export utility - inspect separately before sharing
 /scripts/export_admin_review.py
+
+# AI duplicate detector
+/ai-service/.venv/
+/ai-service/.env
+/ai-service/.cache/
+/ai-service/models/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
