@@ -23,9 +23,15 @@ class EvidenceKeyring
 
     private ?string $masterKey = null;
 
+    /**
+     * $domain separates key-wrapping contexts. The Identity Verification
+     * module (Member-3) reuses this reviewed class with its own master key AND
+     * its own domain, so its wrapped keys can never be confused with evidence keys.
+     */
     public function __construct(
         private readonly ?string $configuredKey,
         private readonly string $keyId,
+        private readonly string $domain = 'truth-uncovered/evidence',
     ) {}
 
     public static function fromConfig(): self
@@ -110,7 +116,7 @@ class EvidenceKeyring
         $decoded = $value === '' ? false : base64_decode($value, true);
 
         if ($decoded === false || strlen($decoded) !== SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES) {
-            throw new MasterKeyMissing('Set EVIDENCE_MASTER_KEY with: php artisan evidence:key');
+            throw new MasterKeyMissing('Master key for '.$this->domain.' is missing or invalid.');
         }
 
         return $this->masterKey = $decoded;
@@ -118,6 +124,6 @@ class EvidenceKeyring
 
     private function associatedData(string $evidenceUuid, string $purpose, string $keyId): string
     {
-        return 'truth-uncovered/evidence|'.$keyId.'|'.$purpose.'|'.$evidenceUuid;
+        return $this->domain.'|'.$keyId.'|'.$purpose.'|'.$evidenceUuid;
     }
 }

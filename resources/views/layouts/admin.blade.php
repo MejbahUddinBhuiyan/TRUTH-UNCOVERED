@@ -41,6 +41,7 @@
                         ['admin.reports.index', 'admin.reports.*', 'admin.nav.verification'],
                         ['admin.evidence.index', 'admin.evidence.*', 'admin.evidence.title'],
                         ['admin.publication.index', 'admin.publication.*', 'admin.publication.title'],
+                        ['admin.citizen-verification.index', 'admin.citizen-verification.*', 'verification.admin.nav'],
                         ['admin.audit.index', 'admin.audit.*', 'admin.audit.title'],
                     ] as [$destination, $pattern, $label])
                         <a href="{{ route($destination) }}" @if (request()->routeIs($pattern)) aria-current="page" @endif class="block min-w-0 rounded-xl px-4 py-3 text-sm font-semibold {{ request()->routeIs($pattern) ? 'bg-[#07655d] text-white' : 'text-slate-700 hover:bg-slate-100' }}">{{ __($label) }}</a>
