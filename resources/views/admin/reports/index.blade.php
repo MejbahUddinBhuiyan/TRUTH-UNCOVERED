@@ -332,7 +332,7 @@
 
                                 {{-- Submitted date --}}
                                 <td class="whitespace-nowrap px-4 py-4 text-slate-600">
-                                    {{ $report->submitted_at?->format('d M Y') ?? '—' }}
+                                    {{ $report->submitted_at?->copy()->timezone('Asia/Dhaka')->format('d M Y') ?? '—' }}
                                 </td>
 
                                 {{-- NEW: Review Report button --}}
@@ -403,7 +403,7 @@
 
                         {{-- Submitted date --}}
                         <p class="mt-2 text-xs text-slate-500">
-                            {{ $report->submitted_at?->format('d M Y') ?? '—' }}
+                            {{ $report->submitted_at?->copy()->timezone('Asia/Dhaka')->format('d M Y') ?? '—' }}
                         </p>
 
                         {{-- NEW: Mobile Review Report button --}}

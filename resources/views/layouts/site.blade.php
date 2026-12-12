@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 
@@ -17,12 +16,44 @@
         content="Truth Uncovered — a privacy-focused civic reporting platform for Bangladesh."
     >
 
+    <!-- Progressive Web App metadata -->
+
+    <meta name="theme-color" content="#07655d">
+
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <meta
+        name="apple-mobile-web-app-status-bar-style"
+        content="default"
+    >
+
+    <link
+        rel="manifest"
+        href="{{ asset('manifest.webmanifest') }}"
+    >
+
+    <link
+        rel="icon"
+        type="image/png"
+        href="{{ asset('icons/icon-192.png') }}"
+    >
+
+    <link
+        rel="apple-touch-icon"
+        href="{{ asset('icons/icon-192.png') }}"
+    >
+
+    <!-- Existing Vite assets -->
+
     @if (
         file_exists(public_path('build/manifest.json')) ||
         file_exists(public_path('hot'))
     )
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
+    <link rel="stylesheet" href="{{ asset('notifications.css') }}">
 </head>
 
 <body class="min-h-screen bg-[#f5f9f6] font-sans text-[#102f3a]">
@@ -308,6 +339,7 @@
                             type="submit"
                             name="locale"
                             value="en"
+                            aria-pressed="{{ app()->getLocale() === 'en' ? 'true' : 'false' }}"
                             class="flex-1 rounded-lg px-3 py-2
                                    text-center font-bold
                                    {{ app()->getLocale() === 'en'
@@ -321,6 +353,7 @@
                             type="submit"
                             name="locale"
                             value="bn"
+                            aria-pressed="{{ app()->getLocale() === 'bn' ? 'true' : 'false' }}"
                             class="flex-1 rounded-lg px-3 py-2
                                    text-center font-bold
                                    {{ app()->getLocale() === 'bn'
@@ -431,5 +464,6 @@
         </div>
     </footer>
 
+    @include('partials.toast-flash')
 </body>
 </html>

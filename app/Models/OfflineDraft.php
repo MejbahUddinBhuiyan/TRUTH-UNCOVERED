@@ -23,11 +23,18 @@ class OfflineDraft extends Model
             'client_version' => 'integer',
             'last_synced_at' => 'datetime',
             'submitted_at' => 'datetime',
+            'sync_manifest' => 'encrypted:array',
+            'submission_receipt' => 'encrypted:array',
         ];
     }
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function report(): BelongsTo
+    {
+        return $this->belongsTo(Report::class);
     }
 }

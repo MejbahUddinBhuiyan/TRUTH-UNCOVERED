@@ -66,7 +66,7 @@
                 @forelse ($recentUpdatedReports as $report)
                     <article class="py-4 first:pt-0">
                         <a href="{{ route('admin.reports.show', $report) }}" class="break-words text-sm font-bold text-[#07655d] hover:underline">{{ $report->title }}</a>
-                        <p class="mt-2 break-all text-xs text-slate-500">{{ $report->reference }} · {{ $report->updated_at->format('d M Y, H:i') }} UTC</p>
+                        <p class="mt-2 break-all text-xs text-slate-500">{{ $report->reference }} · {{ $report->updated_at->copy()->timezone('Asia/Dhaka')->format('d M Y, H:i') }} UTC+06:00</p>
                         <span class="mt-2 inline-block rounded-lg border px-2 py-1 text-xs font-semibold {{ $report->status->badgeClasses() }}">{{ $report->status->label() }}</span>
                     </article>
                 @empty
@@ -97,7 +97,7 @@
                             <td class="break-words px-4 py-4 align-top font-medium">{{ $report->title }}</td>
                             <td class="break-words px-4 py-4 align-top text-slate-600">{{ $report->category?->label() ?? '—' }}</td>
                             <td class="px-4 py-4 align-top"><span class="inline-block rounded-lg border px-2 py-1 text-xs font-semibold {{ $report->status->badgeClasses() }}">{{ $report->status->label() }}</span></td>
-                            <td class="px-4 py-4 align-top text-slate-600">{{ $report->submitted_at?->format('d M Y') ?? '—' }}</td>
+                            <td class="px-4 py-4 align-top text-slate-600">{{ $report->submitted_at?->copy()->timezone('Asia/Dhaka')->format('d M Y') ?? '—' }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="5" class="px-5 py-12 text-center text-slate-500">{{ __('admin.dashboard.empty') }}</td></tr>

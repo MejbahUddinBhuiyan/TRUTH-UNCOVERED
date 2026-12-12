@@ -197,7 +197,7 @@
                                 @else
                                     <span>
                                         {{ __('report_making.list.updated_on') }}:
-                                        {{ $report->updated_at->locale(app()->getLocale())->translatedFormat('d M Y') }}
+                                        {{ $report->updated_at->copy()->timezone('Asia/Dhaka')->locale(app()->getLocale())->translatedFormat('d M Y') }}
                                     </span>
                                 @endif
                             </div>
