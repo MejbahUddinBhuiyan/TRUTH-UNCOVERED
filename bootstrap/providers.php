@@ -7,6 +7,7 @@ use App\Providers\TrustServiceProvider;
 
 return [
     AppServiceProvider::class,
+    \App\Providers\DuplicateDetectionServiceProvider::class,
     TrustServiceProvider::class,
     EvidenceServiceProvider::class,
     CitizenVerificationServiceProvider::class,
