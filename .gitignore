@@ -21,3 +21,25 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+# AI duplicate detector
+/ai-service/.venv/
+/ai-service/.env
+/ai-service/.cache/
+/ai-service/models/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# AI duplicate detector
+/ai-service/.venv/
+/ai-service/.env
+/ai-service/.cache/
+/ai-service/models/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
