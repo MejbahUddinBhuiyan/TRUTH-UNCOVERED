@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\IdentityDisplayMode;
+use App\Enums\ModerationVisibility;
 use App\Enums\ReportCategory;
 use App\Enums\ReportStatus;
 use Database\Factories\ReportFactory;
@@ -42,9 +43,11 @@ class Report extends Model
         return [
             'category' => ReportCategory::class,
             'status' => ReportStatus::class,
+            'moderation_visibility' => ModerationVisibility::class,
             'identity_preference' => IdentityDisplayMode::class,
             'incident_date' => 'date',
             'submitted_at' => 'datetime',
+            'moderation_hidden_at' => 'datetime',
             'latitude' => 'float',
             'longitude' => 'float',
         ];
@@ -63,6 +66,10 @@ class Report extends Model
 
             if ($report->identity_preference === null) {
                 $report->identity_preference = IdentityDisplayMode::Anonymous;
+            }
+
+            if ($report->moderation_visibility === null) {
+                $report->moderation_visibility = ModerationVisibility::Visible;
             }
         });
     }
@@ -105,6 +112,37 @@ class Report extends Model
     public function publicSummary(): HasOne
     {
         return $this->hasOne(PublicCaseSummary::class, 'reference', 'reference');
+    }
+
+    public function flags(): HasMany
+    {
+        return $this->hasMany(ReportFlag::class);
+    }
+
+    public function moderationCases(): HasMany
+    {
+        return $this->hasMany(ModerationCase::class)->latest('queued_at')->latest('id');
+    }
+
+    public function activeModerationCase(): HasOne
+    {
+        return $this->hasOne(ModerationCase::class)
+            ->whereNotNull('active_lock_report_id');
+    }
+
+    public function moderationDecisions(): HasMany
+    {
+        return $this->hasMany(ModerationDecision::class)->orderBy('created_at')->orderBy('id');
+    }
+
+    public function moderationHiddenBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'moderation_hidden_by');
+    }
+
+    public function isModerationHidden(): bool
+    {
+        return $this->moderation_visibility === ModerationVisibility::Hidden;
     }
 
     public function isDraft(): bool

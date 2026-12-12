@@ -77,12 +77,15 @@
         <div class="mx-auto flex max-w-7xl items-center
                     justify-between gap-4 px-5 py-5">
 
-            <!-- Branding -->
-            <a
-                href="{{ route('home') }}"
-                class="flex min-w-0 items-center gap-3"
-                aria-label="Truth Uncovered — Home"
-            >
+            <div class="flex min-w-0 items-center gap-3">
+                @include('partials.corner-back-arrow', ['fallback' => route('home')])
+
+                <!-- Branding -->
+                <a
+                    href="{{ route('home') }}"
+                    class="flex min-w-0 items-center gap-3"
+                    aria-label="Truth Uncovered — Home"
+                >
 
                 <!-- Shield logo -->
                 <div class="flex h-12 w-12 shrink-0 items-center
@@ -128,6 +131,7 @@
                 <x-bd-flag class="ml-1 hidden h-5 w-8 sm:block"/>
 
             </a>
+            </div>
 
             <!-- Desktop navigation -->
             <nav

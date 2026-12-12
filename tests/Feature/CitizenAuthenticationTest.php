@@ -129,4 +129,113 @@ class CitizenAuthenticationTest extends TestCase
             ->assertOk()
             ->assertSee('Example Citizen');
     }
+
+    public function test_login_and_register_render_account_type_options_and_corner_back_arrow(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee(__('citizen.account_types.citizen'))
+            ->assertSee(__('citizen.account_types.admin'))
+            ->assertSee(__('citizen.account_types.other'))
+            ->assertSee('data-corner-back-button', false);
+
+        $this->get('/register')
+            ->assertOk()
+            ->assertSee(__('citizen.account_types.citizen'))
+            ->assertSee(__('citizen.account_types.admin'))
+            ->assertSee(__('citizen.account_types.other'))
+            ->assertSee('data-corner-back-button', false);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('data-corner-back-button', false);
+
+        $admin = User::factory()->admin()->create(['email' => 'moderator@test']);
+        $this->actingAs($admin)
+            ->get(route('admin.moderation.dashboard'))
+            ->assertOk()
+            ->assertSee('data-corner-back-button', false);
+    }
+
+    public function test_admin_signup_requires_test_email_and_succeeds_with_at_test(): void
+    {
+        $this->post('/register', [
+            'account_type' => 'admin',
+            'name' => 'Invalid Admin',
+            'email' => 'admin@gmail.com',
+            'password' => 'SecurePass123',
+            'password_confirmation' => 'SecurePass123',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+
+        $this->post('/register', [
+            'account_type' => 'admin',
+            'name' => 'Sarika Admin',
+            'email' => 'sarika@test',
+            'password' => 'SecurePass123',
+            'password_confirmation' => 'SecurePass123',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->assertAuthenticated();
+
+        $admin = User::where('email', 'sarika@test')->firstOrFail();
+        $this->assertTrue($admin->isAdmin());
+        $this->assertSame('admin', $admin->account_type);
+    }
+
+    public function test_other_account_signup_and_admin_role_login_validation(): void
+    {
+        $this->post('/register', [
+            'account_type' => 'other',
+            'name' => 'Civic Observer',
+            'email' => 'observer@example.test',
+            'password' => 'SecurePass123',
+            'password_confirmation' => 'SecurePass123',
+        ])->assertRedirect(route('dashboard'));
+
+        $observer = User::where('email', 'observer@example.test')->firstOrFail();
+        $this->assertFalse($observer->isAdmin());
+        $this->assertSame('other', $observer->account_type);
+
+        $this->post('/logout');
+
+        // Selecting Admin on login rejects non-@test emails even before password check.
+        $this->post('/login', [
+            'account_type' => 'admin',
+            'email' => 'observer@example.test',
+            'password' => 'SecurePass123',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+
+        // Non-admin user with @test email cannot sign in via Admin option.
+        User::factory()->create([
+            'email' => 'fakeadmin@test',
+            'password' => 'SecurePass123',
+            'is_admin' => false,
+        ]);
+
+        $this->post('/login', [
+            'account_type' => 'admin',
+            'email' => 'fakeadmin@test',
+            'password' => 'SecurePass123',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+
+        // Valid admin with @test email signs in via Admin option.
+        User::factory()->admin()->create([
+            'email' => 'realadmin@test',
+            'password' => 'SecurePass123',
+        ]);
+
+        $this->post('/login', [
+            'account_type' => 'admin',
+            'email' => 'realadmin@test',
+            'password' => 'SecurePass123',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->assertAuthenticated();
+    }
 }

@@ -25,6 +25,14 @@ return [
     'no_account' => "Don't have an account?",
     'sign_up' => 'Sign up',
 
+    'account_type_label' => 'Account type',
+    'account_types' => [
+        'citizen' => 'Citizen',
+        'admin' => 'Admin',
+        'other' => 'Other',
+    ],
+    'admin_email_hint' => 'Admin emails must contain @test (e.g., admin@test or sarika@test).',
+
     'invalid_credentials' => 'The provided email or password is incorrect.',
 
     'errors' => [
@@ -38,6 +46,11 @@ return [
         'password_min' => 'Your password must contain at least 8 characters.',
         'password_letters' => 'Your password must contain at least one letter.',
         'password_numbers' => 'Your password must contain at least one number.',
+        'password_format' => 'Your password must contain at least one letter and one number.',
         'password_confirmed' => 'The password confirmation does not match.',
+        'account_type_invalid' => 'Choose a supported account type (Citizen, Admin, or Other).',
+        'admin_email_test' => 'Admin email addresses must include @test (for example: admin@test).',
+        'admin_role_mismatch' => 'This account does not have administrator privileges.',
+        'use_admin_option' => 'Select the Admin account type option to sign in as an administrator.',
     ],
 ];

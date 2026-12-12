@@ -82,3 +82,6 @@ require __DIR__.'/evidence_api.php';
 
 // Anonymous Reporting and Verified Citizen Badge (Member-3).
 require __DIR__.'/verification_api.php';
+
+// Fraud and Spam Moderation (Module 2, Feature 4, Member-4).
+require __DIR__.'/moderation_api.php';

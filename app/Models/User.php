@@ -74,4 +74,26 @@ class User extends Authenticatable
     {
         return $this->hasMany(Report::class);
     }
+
+    public function reportFlags(): HasMany
+    {
+        return $this->hasMany(ReportFlag::class, 'flagged_by_user_id');
+    }
+
+    public function moderationActions(): HasMany
+    {
+        return $this->hasMany(UserModerationAction::class)->latest('created_at')->latest('id');
+    }
+
+    public function activeModerationRestrictions(): HasMany
+    {
+        return $this->hasMany(UserModerationAction::class)->activeRestrictions();
+    }
+
+    public function confirmedModerationViolations(): HasMany
+    {
+        return $this->hasMany(ModerationDecision::class, 'target_user_id')
+            ->where('confirms_violation', true)
+            ->whereNull('overturned_at');
+    }
 }

@@ -25,6 +25,14 @@ return [
     'no_account' => 'আপনার কি অ্যাকাউন্ট নেই?',
     'sign_up' => 'নিবন্ধন করুন',
 
+    'account_type_label' => 'অ্যাকাউন্টের ধরন',
+    'account_types' => [
+        'citizen' => 'নাগরিক (Citizen)',
+        'admin' => 'অ্যাডমিন (Admin)',
+        'other' => 'অন্যান্য (Other)',
+    ],
+    'admin_email_hint' => 'অ্যাডমিন ইমেইলে অবশ্যই @test থাকতে হবে (যেমন: admin@test বা sarika@test)।',
+
     'invalid_credentials' => 'ইমেইল ঠিকানা অথবা পাসওয়ার্ড সঠিক নয়।',
 
     'errors' => [
@@ -38,6 +46,11 @@ return [
         'password_min' => 'পাসওয়ার্ডে কমপক্ষে ৮টি অক্ষর থাকতে হবে।',
         'password_letters' => 'পাসওয়ার্ডে কমপক্ষে একটি বর্ণ থাকতে হবে।',
         'password_numbers' => 'পাসওয়ার্ডে কমপক্ষে একটি সংখ্যা থাকতে হবে।',
+        'password_format' => 'পাসওয়ার্ডে কমপক্ষে একটি বর্ণ এবং একটি সংখ্যা থাকতে হবে।',
         'password_confirmed' => 'দুটি পাসওয়ার্ড মিলছে না।',
+        'account_type_invalid' => 'সঠিক অ্যাকাউন্টের ধরন নির্বাচন করুন (Citizen, Admin বা Other)।',
+        'admin_email_test' => 'অ্যাডমিন ইমেইল ঠিকানায় অবশ্যই @test থাকতে হবে (যেমন: admin@test)।',
+        'admin_role_mismatch' => 'এই অ্যাকাউন্টের অ্যাডমিনিস্ট্রেটর অনুমতি নেই।',
+        'use_admin_option' => 'অ্যাডমিন হিসেবে প্রবেশ করতে Admin অপশন নির্বাচন করুন।',
     ],
 ];

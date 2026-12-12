@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Exceptions\ReportStateException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\OfflineWorkspaceRequest;
 use App\Services\OfflineWorkspaceService;
@@ -51,6 +52,11 @@ class OfflineWorkspaceController extends Controller
     {
         try {
             $result = $this->workspace->confirmSubmission($request->user(), $clientUuid, $request->validated());
+        } catch (ReportStateException $exception) {
+            return $this->json([
+                'code' => 'REPORTING_RESTRICTED',
+                'message' => $exception->getMessage(),
+            ], $exception->statusCode);
         } catch (ValidationException $exception) {
             return $this->json(['code' => 'INVALID_DATA', 'message' => __('offline.errors.INVALID_DATA'), 'errors' => $exception->errors()], 422);
         }

@@ -26,6 +26,8 @@
 
 <section class="mx-auto max-w-7xl px-5 py-10">
 
+    @include('reports.partials.moderation-notices')
+
     @if (session('error'))
 
         <div

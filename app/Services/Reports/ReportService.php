@@ -10,6 +10,7 @@ use App\Models\Institution;
 use App\Models\Report;
 use App\Models\ReportStatusHistory;
 use App\Models\User;
+use App\Services\Moderation\RepeatOffenderService;
 use App\Support\Bangladesh;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -43,7 +44,8 @@ class ReportService
     ];
 
     public function __construct(
-        private readonly ReportReferenceGenerator $referenceGenerator
+        private readonly ReportReferenceGenerator $referenceGenerator,
+        private readonly ?RepeatOffenderService $offenderService = null
     ) {}
 
     /**
@@ -145,6 +147,18 @@ class ReportService
      */
     public function submitReport(Report $report, User $user): Report
     {
+        $restriction = ($this->offenderService ?? app(RepeatOffenderService::class))
+            ->activeReportingRestriction($user);
+
+        if ($restriction !== null) {
+            throw new ReportStateException(
+                __('moderation.errors.reporting_restricted', [
+                    'until' => $restriction->expires_at?->format('d M Y, H:i') ?? '—',
+                ]),
+                403
+            );
+        }
+
         return DB::transaction(function () use ($report, $user): Report {
             $locked = Report::query()
                 ->whereKey($report->id)

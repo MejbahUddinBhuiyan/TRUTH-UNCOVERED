@@ -1,0 +1,177 @@
+{
+  "info": {
+    "_postman_id": "d2f7a010-4b92-4e78-9c6b-179400000001",
+    "name": "Truth Uncovered — Fraud & Spam Moderation (v1)",
+    "description": "CSE471 Group 7 Sec 03 Member 4 API tests for Citizen Flagging, Moderation Review Queue, Report Visibility Control, and Repeat-Offender Management.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:1794", "type": "string" },
+    { "key": "citizen_token", "value": "PASTE_CITIZEN_SANCTUM_TOKEN", "type": "string" },
+    { "key": "admin_token", "value": "PASTE_ADMIN_SANCTUM_TOKEN", "type": "string" },
+    { "key": "report_ref", "value": "TU-REP-2026-910101", "type": "string" },
+    { "key": "case_uuid", "value": "PASTE_MODERATION_CASE_UUID", "type": "string" },
+    { "key": "offender_id", "value": "1", "type": "string" },
+    { "key": "action_id", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Citizen — Submit Report Flag",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{citizen_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"misleading_information\",\n  \"additional_details\": \"Fictional verification concern submitted via Postman on local port 1794.\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/reports/{{report_ref}}/flags",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "reports", "{{report_ref}}", "flags"]
+        }
+      }
+    },
+    {
+      "name": "Citizen — Check Own Flag Status",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{citizen_token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/reports/{{report_ref}}/flag-status",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "reports", "{{report_ref}}", "flag-status"]
+        }
+      }
+    },
+    {
+      "name": "Admin — List Moderation Queue",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/admin/moderation/queue?status=pending_review",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "admin", "moderation", "queue"],
+          "query": [{ "key": "status", "value": "pending_review" }]
+        }
+      }
+    },
+    {
+      "name": "Admin — Inspect Moderation Case",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/admin/moderation/cases/{{case_uuid}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "admin", "moderation", "cases", "{{case_uuid}}"]
+        }
+      }
+    },
+    {
+      "name": "Admin — Start Case Review",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"version\": 1\n}" },
+        "url": {
+          "raw": "{{base_url}}/api/v1/admin/moderation/cases/{{case_uuid}}/start-review",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "admin", "moderation", "cases", "{{case_uuid}}", "start-review"]
+        }
+      }
+    },
+    {
+      "name": "Admin — Decide Moderation Case (Hide Report)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"hide_report\",\n  \"reason\": \"Confirmed repeated misleading spam content following administrative verification.\",\n  \"version\": 2,\n  \"confirm_violation\": true,\n  \"violation_scope\": \"report_author\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/admin/moderation/cases/{{case_uuid}}/decide",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "admin", "moderation", "cases", "{{case_uuid}}", "decide"]
+        }
+      }
+    },
+    {
+      "name": "Admin — List Repeat Offenders",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/admin/moderation/offenders",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "admin", "moderation", "offenders"]
+        }
+      }
+    },
+    {
+      "name": "Admin — Issue User Moderation Action",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"temporary_reporting_restriction\",\n  \"duration_days\": 7,\n  \"reason\": \"Proportionate 7-day restriction applied after confirmed policy violations.\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/admin/moderation/offenders/{{offender_id}}/actions",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "admin", "moderation", "offenders", "{{offender_id}}", "actions"]
+        }
+      }
+    },
+    {
+      "name": "Admin — Revoke Restriction Early",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Restriction lifted early after moderation appeal verification.\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/admin/moderation/actions/{{action_id}}/revoke",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "admin", "moderation", "actions", "{{action_id}}", "revoke"]
+        }
+      }
+    }
+  ]
+}

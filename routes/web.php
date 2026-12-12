@@ -198,3 +198,6 @@ require __DIR__.'/evidence_web.php';
 
 // Anonymous Reporting and Verified Citizen Badge (Member-3).
 require __DIR__.'/verification_web.php';
+
+// Fraud and Spam Moderation (Module 2, Feature 4, Member-4).
+require __DIR__.'/moderation_web.php';

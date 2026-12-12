@@ -25,6 +25,11 @@ class AdminAuditLogQuery
         'citizen_verification.review_started', 'citizen_verification.document_viewed',
         'citizen_verification.approved', 'citizen_verification.rejected',
         'citizen_verification.revoked', 'citizen_verification.document_purged',
+        // Fraud and Spam Moderation (Module 2, Feature 4, Member-4).
+        'moderation.case_queued', 'moderation.review_started', 'moderation.flags_upheld',
+        'moderation.flags_dismissed', 'moderation.case_dismissed', 'moderation.report_hidden',
+        'moderation.report_restored', 'moderation.user_warned', 'moderation.reporting_restricted',
+        'moderation.flagging_restricted', 'moderation.restriction_revoked',
     ];
 
     /** The outer query supports ordinary SQL filtering, ordering and pagination. */

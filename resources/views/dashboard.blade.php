@@ -23,6 +23,10 @@
         {{ __('dashboard.description') }}
     </p>
 
+    <div class="mt-6">
+        @include('reports.partials.moderation-notices')
+    </div>
+
     <!-- Dashboard cards -->
     <div class="mt-10 grid gap-6 md:grid-cols-2">
 

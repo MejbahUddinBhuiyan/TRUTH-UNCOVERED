@@ -31,4 +31,6 @@ return [
     'footer_notice' => 'University project prototype. Sample records are fictional and do not represent verified real-world incidents or allegations.',
 
     'rights' => 'All rights reserved.',
+    'back_previous' => 'Back',
+    'back_previous_aria' => 'Go back to previous page',
 ];
