@@ -183,6 +183,9 @@
                 </div>
             </div>
 
+            {{-- Encrypted Evidence Vault (Member-2) --}}
+            @include('evidence.partials._report-panel', ['report' => $report])
+
             @if ($report->isEditable())
                 <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-3">
                     <a

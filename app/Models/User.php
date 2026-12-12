@@ -5,6 +5,7 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -31,6 +32,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
+            'citizen_verified_at' => 'datetime',
         ];
     }
 
@@ -40,6 +42,27 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return (bool) $this->is_admin;
+    }
+
+    /**
+     * Verified Citizen badge (Member-3). True only while an approved, unrevoked
+     * verification exists. citizen_verified_at is written exclusively by
+     * VerificationReviewService inside the approval/revocation transaction; it
+     * is not fillable and is unrelated to email_verified_at.
+     */
+    public function isVerifiedCitizen(): bool
+    {
+        return $this->citizen_verified_at !== null;
+    }
+
+    public function citizenVerificationRequests(): HasMany
+    {
+        return $this->hasMany(CitizenVerificationRequest::class);
+    }
+
+    public function latestCitizenVerificationRequest(): HasOne
+    {
+        return $this->hasOne(CitizenVerificationRequest::class)->latestOfMany();
     }
 
     public function offlineDrafts(): HasMany

@@ -287,17 +287,30 @@
 
                 <div class="space-y-3">
                     @foreach ($identityModes as $mode)
-                        <label class="flex cursor-pointer items-start gap-3 rounded-2xl border border-slate-200 bg-[#f9fcfa] p-4 transition hover:border-[#07655d]">
+                        @php
+                            // Verified Citizen attribution needs a current badge (Member-3).
+                            $modeLocked = $mode === \App\Enums\IdentityDisplayMode::VerifiedCitizen
+                                && ! (auth()->user()?->isVerifiedCitizen() ?? false);
+                        @endphp
+                        <label class="flex items-start gap-3 rounded-2xl border border-slate-200 bg-[#f9fcfa] p-4 transition {{ $modeLocked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-[#07655d]' }}">
                             <input
                                 type="radio"
                                 name="identity_preference"
                                 value="{{ $mode->value }}"
+                                data-identity-option
                                 @checked($selectedIdentity === $mode->value)
+                                @disabled($modeLocked && $selectedIdentity !== $mode->value)
                                 class="mt-1 h-4 w-4 accent-[#07655d]"
                             >
                             <span>
                                 <span class="block text-sm font-bold text-[#102f3a]">{{ $mode->label() }}</span>
                                 <span class="mt-1 block text-xs leading-5 text-slate-600">{{ $mode->description() }}</span>
+                                @if ($modeLocked)
+                                    <span class="mt-2 block text-xs font-semibold text-[#07655d]">
+                                        {{ __('verification.identity.requires_badge') }}
+                                        <a href="{{ route('citizen.verification.index') }}" class="underline">{{ __('verification.identity.requires_badge_link') }}</a>
+                                    </span>
+                                @endif
                             </span>
                         </label>
                     @endforeach
@@ -306,6 +319,9 @@
                     <p class="mt-2 text-xs font-semibold text-rose-700" role="alert">{{ $message }}</p>
                 @enderror
             </div>
+
+            {{-- Public identity preview (Member-3) --}}
+            @include('citizen.verification.partials._identity-preview', ['selectedIdentity' => $selectedIdentity])
 
             <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
                 <h3 class="text-sm font-extrabold text-[#102f3a]">

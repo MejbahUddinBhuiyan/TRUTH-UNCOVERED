@@ -17,6 +17,7 @@ return [
     'login' => 'Login',
     'sign_up' => 'Sign Up',
     'dashboard' => 'Dashboard',
+    'admin_dashboard' => 'Admin Dashboard',
     'logout' => 'Logout',
 
     'get_started' => 'Get started',

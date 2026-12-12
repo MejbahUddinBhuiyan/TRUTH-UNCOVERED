@@ -97,8 +97,8 @@ return [
             'description' => 'Reviewers see only a private case reference without your registered name. Never shown publicly.',
         ],
         'verified_citizen' => [
-            'title' => 'Verified citizen attribution (Private to reviewers)',
-            'description' => 'Prepared for future Verified Citizen badge workflows. Public directories still never display your identity.',
+            'title' => 'Verified Citizen attribution',
+            'description' => 'The public summary may show the label "Verified Citizen" instead of "Anonymous Citizen". Your name, email and account are never shown. Requires a current Verified Citizen badge.',
         ],
     ],
 

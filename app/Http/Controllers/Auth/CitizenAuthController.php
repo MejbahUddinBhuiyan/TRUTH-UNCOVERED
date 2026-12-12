@@ -12,11 +12,17 @@ use Illuminate\View\View;
 
 class CitizenAuthController extends Controller
 {
+    /**
+     * Display the citizen registration page.
+     */
     public function showRegister(): View
     {
         return view('auth.register');
     }
 
+    /**
+     * Register a new citizen account.
+     */
     public function register(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -48,21 +54,29 @@ class CitizenAuthController extends Controller
             'password.confirmed' => __('citizen.errors.password_confirmed'),
         ]);
 
-        // The existing User model hashes passwords via its hashed cast.
+        // Passwords are hashed using the User model's hashed cast.
+        // Public registration never assigns administrator privileges.
         $user = User::create($validated);
 
         Auth::login($user);
 
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard');
+        // Newly registered citizens use the citizen dashboard.
+        return redirect()->intended(route('dashboard'));
     }
 
+    /**
+     * Display the login page.
+     */
     public function showLogin(): View
     {
         return view('auth.login');
     }
 
+    /**
+     * Authenticate a user and redirect based on account type.
+     */
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
@@ -85,11 +99,23 @@ class CitizenAuthController extends Controller
                 ->onlyInput('email');
         }
 
+        // Regenerate the session after successful authentication.
         $request->session()->regenerate();
 
+        // Administrators always enter the Admin Dashboard.
+        if ($request->user()->isAdmin()) {
+            $request->session()->forget('url.intended');
+
+            return redirect()->route('admin.dashboard');
+        }
+
+        // Ordinary citizens enter the Citizen Dashboard.
         return redirect()->intended(route('dashboard'));
     }
 
+    /**
+     * Log out while preserving the selected language.
+     */
     public function logout(Request $request): RedirectResponse
     {
         // Remember the language without retaining the login session.
@@ -100,7 +126,7 @@ class CitizenAuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        // Preserve only the allowed language preference.
+        // Preserve only the supported language preferences.
         if (in_array($locale, ['en', 'bn'], true)) {
             $request->session()->put('locale', $locale);
         }
