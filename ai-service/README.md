@@ -12,6 +12,24 @@ pip install -r requirements-dev.txt
 Copy-Item .env.example .env      # then edit INTERNAL_API_KEY
 python scripts\pin_model.py      # prints MODEL_REVISION=<hash>; paste it into .env
 ```
+
+### Existing Windows environment
+
+`requirements.txt` pins `regex==2026.11.9` on Windows only. This version imports
+and runs with the existing Sentence Transformer model; the `2026.12.10` binary
+was blocked by Windows Smart App Control. Keep Windows security enabled.
+
+To apply only this pin to an existing environment, run from `ai-service/`:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --no-deps "regex==2026.11.9"
+.\.venv\Scripts\python.exe -m pip check
+```
+
+The targeted command preserves all other installed dependency versions. It does
+not require recreating the environment or downloading the model. New runtime and
+development installs both inherit the Windows pin from `requirements.txt`.
+
 ## Run
 ```powershell
 uvicorn app.main:app --host 127.0.0.1 --port 8001

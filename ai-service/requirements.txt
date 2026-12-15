@@ -8,3 +8,5 @@ numpy>=1.26
 sentence-transformers>=3.0,<6
 huggingface_hub>=0.24
 scikit-learn==1.9.1; sys_platform == "win32"
+# Keep the verified Windows binary; 2026.12.10 was blocked by Smart App Control.
+regex==2026.11.9; sys_platform == "win32"

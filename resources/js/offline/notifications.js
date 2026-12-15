@@ -11,16 +11,25 @@ function container() {
     return region;
 }
 
-export function clearNotifications(scope) {
+export function clearNotifications(scope, { prefix = false } = {}) {
     for (const [node, entry] of active) {
-        if (scope === undefined || entry.scope === scope) entry.dismiss();
+        if (scope === undefined || entry.scope === scope || prefix && entry.scope.startsWith(`${scope}:`)) entry.dismiss();
     }
 }
 
 /** In-memory, text-only notifications. Persistent page messages remain unchanged. */
-export function notify(message, { kind = 'success', language = document.documentElement.lang, scope = 'page' } = {}) {
+export function notify(message, { kind = 'success', language = document.documentElement.lang, scope = 'page', key } = {}) {
     if (typeof message !== 'string' || !message.trim()) return () => {};
     if (!['success', 'error', 'progress', 'info'].includes(kind)) kind = 'info';
+    // A foreground connectivity poll can repeat an unchanged state. Reuse its
+    // existing notice; a changed state replaces only the same operation's key.
+    if (key !== undefined) {
+        for (const entry of active.values()) {
+            if (entry.scope !== scope || entry.key !== key) continue;
+            if (entry.message === message && entry.kind === kind && entry.language === language) return entry.dismiss;
+            entry.dismiss();
+        }
+    }
     const bn = language === 'bn';
     const titles = bn
         ? { success: 'সফল', error: 'সমস্যা হয়েছে', progress: 'প্রক্রিয়া চলছে', info: 'তথ্য' }
@@ -47,7 +56,7 @@ export function notify(message, { kind = 'success', language = document.document
     const dismiss = () => { clearTimeout(timer); node.remove(); active.delete(node); };
     close.addEventListener('click', dismiss);
     // Errors remain until dismissed or the next operation.
-    active.set(node, { scope, dismiss, kind });
+    active.set(node, { scope, dismiss, kind, key, message, language });
     container().append(node);
     if (kind === 'success' || kind === 'info') timer = setTimeout(dismiss, 6500);
     return dismiss;
@@ -62,4 +71,6 @@ function showFlash() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showFlash, { once: true });
 else showFlash();
 window.addEventListener('pagehide', () => clearNotifications());
-window.addEventListener('tu-offline-logout', () => clearNotifications());
+window.addEventListener('tu-offline-logout', () => {
+    for (const scope of ['simple-offline', 'simple-offline-auth', 'simple-offline-sync']) clearNotifications(scope, { prefix: true });
+});

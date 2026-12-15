@@ -29,7 +29,12 @@ class OfflineWorkspaceRequest extends FormRequest
 
     public static function rulesFor(string $action): array
     {
-        $rules = ['owner' => ['required', 'string', 'regex:/^[1-9][0-9]{0,19}$/']];
+        $rules = [
+            'owner' => ['required', 'string', 'regex:/^[1-9][0-9]{0,19}$/'],
+            // Optional for the legacy client; the simplified client always binds its intended email.
+            'intended_email' => ['sometimes', 'required', 'string', 'email', 'max:254'],
+            'account_id' => ['required_with:intended_email', 'nullable', 'uuid'],
+        ];
         if ($action === 'show') {
             return $rules;
         }

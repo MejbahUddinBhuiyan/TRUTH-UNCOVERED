@@ -29,7 +29,7 @@ class OfflineWorkspaceService
     public function sync(User $user, array $input): array
     {
         $data = $this->validate('sync', $input);
-        $this->authorize($user, $data['owner']);
+        $this->authorize($user, $data['owner'], $data['intended_email'] ?? null, $data['account_id'] ?? null);
         $uuid = strtolower($data['client_uuid']);
         $payload = $this->canonicalPayload($data['payload']);
         $manifest = $this->canonicalManifest($data['attachments']);
@@ -82,9 +82,10 @@ class OfflineWorkspaceService
                     if ($data['expected_server_version'] !== null) {
                         throw new OfflineWorkspaceConflict('VERSION_CONFLICT');
                     }
-                    $report = $this->createLinkedReport($user, $uuid, $payload);
+                    $report = $this->completedOnlineReport($user, $uuid, $payload, $manifest)
+                        ?? $this->createLinkedReport($user, $uuid, $payload);
                     $draft = $user->offlineDrafts()->make(['client_uuid' => $uuid]);
-                    $result = 'created';
+                    $result = $report->isDraft() ? 'created' : 'submitted';
                 }
 
                 $draft->forceFill([
@@ -93,9 +94,19 @@ class OfflineWorkspaceService
                     'client_version' => (int) $data['client_version'],
                     'report_id' => $report->id,
                     'report_fingerprint' => $this->fingerprint($report),
-                    'status' => $this->complete($manifest) ? 'synced' : 'evidence_pending',
+                    'status' => ! $report->isDraft() ? 'submitted' : ($this->complete($manifest) ? 'synced' : 'evidence_pending'),
                     'last_synced_at' => now(),
                 ])->save();
+                if (! $report->isDraft()) {
+                    $draft->forceFill([
+                        'submitted_at' => $report->submitted_at,
+                        'submission_receipt' => [
+                            'report_uuid' => $report->uuid, 'reference' => $report->reference,
+                            'report_status' => ReportStatus::Submitted->value,
+                            'submitted_at' => $report->submitted_at->toIso8601String(),
+                        ],
+                    ])->save();
+                }
 
                 return ['result' => $result, 'data' => $this->format($draft->refresh())];
             }, 3);
@@ -108,15 +119,21 @@ class OfflineWorkspaceService
     public function show(User $user, string $uuid, array $input): array
     {
         $data = $this->validate('show', $input);
-        $this->authorize($user, $data['owner']);
+        $this->authorize($user, $data['owner'], $data['intended_email'] ?? null, $data['account_id'] ?? null);
 
         return $this->format($user->offlineDrafts()->where('client_uuid', strtolower($uuid))->firstOrFail());
+    }
+
+    /** The POST variant keeps routing identity out of browser URL history. */
+    public function state(User $user, string $uuid, array $input): array
+    {
+        return $this->show($user, $uuid, $input);
     }
 
     public function uploadAttachment(User $user, string $uuid, string $attachmentId, array $input, UploadedFile $file): array
     {
         $data = $this->validate('attachment', [...$input, 'file' => $file]);
-        $this->authorize($user, $data['owner']);
+        $this->authorize($user, $data['owner'], $data['intended_email'] ?? null, $data['account_id'] ?? null);
         $createdItem = null;
 
         try {
@@ -189,7 +206,7 @@ class OfflineWorkspaceService
     public function confirmSubmission(User $user, string $uuid, array $input): array
     {
         $data = $this->validate('submit', $input);
-        $this->authorize($user, $data['owner']);
+        $this->authorize($user, $data['owner'], $data['intended_email'] ?? null, $data['account_id'] ?? null);
 
         return DB::transaction(function () use ($user, $uuid, $data): array {
             $draft = $this->lockedDraft($user, $uuid);
@@ -205,7 +222,7 @@ class OfflineWorkspaceService
             }
             foreach ($manifest as $attachment) {
                 $item = EvidenceItem::query()->where('uuid', $attachment['evidence_uuid'])
-                    ->where('report_id', $report->id)->where('uploaded_by', $user->id)->first();
+                    ->where('report_id', $report->id)->where('uploaded_by', $user->id)->lockForUpdate()->first();
                 if (! $item || $item->sha256 !== $attachment['sha256'] || $item->size_bytes !== $attachment['size']
                     || $item->mime_type !== $attachment['type'] || $item->idempotency_key !== $attachment['id']) {
                     $this->conflict('EVIDENCE_PENDING', $draft);
@@ -239,6 +256,7 @@ class OfflineWorkspaceService
         $report = $draft->report;
         $receipt = $draft->submission_receipt ?? [];
         $manifest = $draft->sync_manifest ?? [];
+        $evidenceAccepted = collect($manifest)->contains(fn ($item) => ! empty($item['evidence_uuid']));
 
         return [
             'client_uuid' => $draft->client_uuid,
@@ -249,6 +267,8 @@ class OfflineWorkspaceService
             'report_status' => $receipt['report_status'] ?? $report?->status?->value,
             'status' => $draft->status,
             'sync_complete' => $this->complete($manifest),
+            'evidence_accepted' => $evidenceAccepted,
+            'attachments_mutable' => ! $evidenceAccepted && ! $draft->submitted_at && $report?->isDraft(),
             'submitted_at' => $draft->submitted_at?->toIso8601String(),
             'last_synced_at' => $draft->last_synced_at?->toIso8601String(),
             'attachments' => array_map(fn ($item) => [
@@ -266,12 +286,18 @@ class OfflineWorkspaceService
         return $validator->validate();
     }
 
-    private function authorize(User $user, string $owner): void
+    private function authorize(User $user, string $owner, ?string $intendedEmail = null, ?string $accountId = null): void
     {
         if ($user->isAdmin()) {
             throw new AuthorizationException(__('offline.errors.CITIZEN_REQUIRED'));
         }
         if ((string) $user->id !== $owner) {
+            throw new OfflineWorkspaceConflict('ACCOUNT_CHANGED');
+        }
+        // Email is a display/discovery hint only. Simplified workspaces must bind
+        // to the non-reusable server account identity, including after email change.
+        if (($intendedEmail !== null || $accountId !== null)
+            && ($accountId === null || ! hash_equals($user->offlineAccountId(), $accountId))) {
             throw new OfflineWorkspaceConflict('ACCOUNT_CHANGED');
         }
     }
@@ -306,6 +332,22 @@ class OfflineWorkspaceService
         Gate::forUser($user)->authorize('create', Report::class);
 
         return $this->reports->createDraft($user, [...$payload, 'client_draft_uuid' => $uuid]);
+    }
+
+    /** A POST can commit before its response is lost; acknowledge that exact result. */
+    private function completedOnlineReport(User $user, string $uuid, array $payload, array $manifest): ?Report
+    {
+        if ($manifest !== []) {
+            return null;
+        }
+        $report = Report::query()->where('client_draft_uuid', $uuid)->lockForUpdate()->first();
+        if ($report && $report->user_id === $user->id && ! $report->isDraft()
+            && $report->submitted_at !== null && $report->reference !== null
+            && $this->payloadFromReport($report) === $payload) {
+            return $report;
+        }
+
+        return null;
     }
 
     private function assertVersion(OfflineDraft $draft, int $version): void

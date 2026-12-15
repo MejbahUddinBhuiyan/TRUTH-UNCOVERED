@@ -10,7 +10,7 @@ if (!runtime.startsWith(testing + path.sep) || !path.basename(runtime).startsWit
     throw new Error('Refusing a browser-test runtime outside the intended testing directory.');
 }
 if (existsSync(runtime)) throw new Error('Use a new browser-test runtime; existing files are never reset.');
-for (const directory of ['', 'storage/framework/views', 'storage/framework/sessions', 'storage/framework/cache/data', 'storage/logs', 'storage/app/private/vault']) {
+for (const directory of ['', 'upload-temp', 'storage/framework/views', 'storage/framework/sessions', 'storage/framework/cache/data', 'storage/logs', 'storage/app/private/vault']) {
     mkdirSync(path.join(runtime, directory), { recursive: true });
 }
 const database = path.join(runtime, 'testing.sqlite');
@@ -36,7 +36,9 @@ if (prepared.status !== 0) {
 }
 const fixture = JSON.parse(readFileSync(path.join(runtime, 'fixture.json'), 'utf8'));
 if (path.resolve(fixture.database) !== database) throw new Error('The isolated database guard did not match.');
-const server = spawn('php', ['-S', '127.0.0.1:1377', '-t', 'public', 'tests/E2E/server.php'], {
+const server = spawn('php', ['-d', `upload_tmp_dir=${path.join(runtime, 'upload-temp')}`,
+    '-d', 'display_errors=0', '-d', 'display_startup_errors=0',
+    '-S', '127.0.0.1:1377', '-t', 'public', 'tests/E2E/server.php'], {
     cwd: root, env: environment, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
 });
 server.stdout.pipe(process.stdout);

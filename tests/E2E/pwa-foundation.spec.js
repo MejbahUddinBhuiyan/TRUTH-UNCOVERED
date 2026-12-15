@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
 
 const approved = [
-    '/offline.html', '/offline-report.html', '/offline-report.css', '/offline-dashboard.css', '/notifications.css',
+    '/offline.html', '/offline-report.html', '/offline-legacy.html', '/simple-offline.css', '/offline-report.css', '/offline-dashboard.css', '/notifications.css',
     '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png',
-    ...['storage', 'association', 'dashboard', 'workspace', 'i18n', 'workspace-view', 'dialogs', 'session', 'sync', 'sync-panel', 'pwa', 'notifications'].map((name) => `/build/offline/${name}.js`),
+    ...['storage', 'association', 'dashboard', 'workspace', 'i18n', 'workspace-view', 'dialogs', 'session', 'sync', 'sync-panel', 'pwa', 'notifications',
+        'simple', 'simple-storage', 'simple-sync', 'simple-view', 'simple-i18n', 'online-bridge'].map((name) => `/build/offline/${name}.js`),
     '/build/offline/reference.json',
 ].sort();
 
@@ -27,7 +28,7 @@ test('service worker installs only approved public assets and preserves unrelate
     await install(page);
     const state = await page.evaluate(async () => ({
         names: await caches.keys(),
-        assets: (await (await caches.open('truth-uncovered-shell-v7')).keys()).map((request) => new URL(request.url).pathname).sort(),
+        assets: (await (await caches.open('truth-uncovered-shell-v10')).keys()).map((request) => new URL(request.url).pathname).sort(),
         proof: localStorage.getItem('fictional-preservation-proof'),
     }));
     expect(state.assets).toEqual(approved);
@@ -37,7 +38,7 @@ test('service worker installs only approved public assets and preserves unrelate
 
     await page.request.get('/reports/offline-context');
     await page.goto('/login');
-    const cached = await page.evaluate(async () => (await (await caches.open('truth-uncovered-shell-v7')).keys()).map((request) => new URL(request.url).pathname));
+    const cached = await page.evaluate(async () => (await (await caches.open('truth-uncovered-shell-v10')).keys()).map((request) => new URL(request.url).pathname));
     expect(cached.sort()).toEqual(approved);
     expect(cached.some((name) => name.startsWith('/api/') || name.startsWith('/admin/') || name.startsWith('/reports/'))).toBe(false);
 });
@@ -46,7 +47,7 @@ test('cached PWA navigates offline through safe shells and keeps static styles a
     await install(page);
     await context.setOffline(true);
     await page.goto('/reports/create');
-    await expect(page.locator('[data-offline-workspace]')).toBeVisible();
+    await expect(page.locator('[data-simple-offline]')).toBeVisible();
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(245, 249, 246)');
     await page.goto('/admin/dashboard');
     await expect(page.locator('[data-t="workspace"]')).toHaveAttribute('href', '/offline-report.html?view=new');
@@ -66,6 +67,6 @@ test('a reachable network with a failing Laravel navigation uses the safe fallba
     await install(page);
     await page.goto('/__e2e/unavailable');
     await expect(page.locator('[data-t="workspace"]')).toBeVisible();
-    await expect(page.locator('[data-t="notice"]')).toContainText('application must have been downloaded');
+    await expect(page.locator('[data-t="notice"]')).toContainText('An earlier online visit is required');
     await expect(page.locator('#connection-status')).toContainText('Server reachable');
 });

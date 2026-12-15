@@ -14,6 +14,7 @@ use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -195,9 +196,16 @@ class EvidenceVaultService
     public function delete(EvidenceItem $item, User $user, string $channel = 'web'): void
     {
         DB::transaction(function () use ($item, $user, $channel): void {
-            $item->forceFill(['deleted_by' => $user->id])->save();
-            $item->delete();
-            $this->log($item, $user, EvidenceAccessAction::Deleted, $channel);
+            // Match submission/upload lock order: report before evidence. The
+            // controller's earlier authorization may refer to an obsolete draft.
+            $report = Report::query()->whereKey($item->report_id)->lockForUpdate()->firstOrFail();
+            $locked = EvidenceItem::query()->whereKey($item->id)
+                ->where('report_id', $report->id)->lockForUpdate()->firstOrFail();
+            $locked->setRelation('report', $report);
+            Gate::forUser($user)->authorize('delete', $locked);
+            $locked->forceFill(['deleted_by' => $user->id])->save();
+            $locked->delete();
+            $this->log($locked, $user, EvidenceAccessAction::Deleted, $channel);
         });
     }
 

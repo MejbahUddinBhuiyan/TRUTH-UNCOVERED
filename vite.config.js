@@ -17,6 +17,7 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 const offlineModules = [
     'storage.js', 'association.js', 'dashboard.js', 'workspace.js', 'i18n.js',
     'workspace-view.js', 'dialogs.js', 'session.js', 'sync.js', 'sync-panel.js', 'pwa.js', 'notifications.js',
+    'simple.js', 'simple-storage.js', 'simple-sync.js', 'simple-view.js', 'simple-i18n.js', 'online-bridge.js',
 ];
 
 function offlineAssets() {

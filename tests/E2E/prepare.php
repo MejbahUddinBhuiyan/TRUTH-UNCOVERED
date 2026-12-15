@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Services\OfflineRecoveryService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
 
@@ -11,6 +12,7 @@ if ($runtime === false || ! is_file($runtime.'/testing.sqlite') || filesize($run
 
 require __DIR__.'/bootstrap.php';
 Artisan::call('migrate', ['--database' => 'sqlite', '--force' => true]);
+app(OfflineRecoveryService::class)->provisionNewInstallation();
 $accounts = [];
 foreach (['citizen', 'other', 'administrator'] as $role) {
     $user = User::factory()->create([
@@ -21,7 +23,7 @@ foreach (['citizen', 'other', 'administrator'] as $role) {
     if ($role === 'administrator') {
         $user->forceFill(['is_admin' => true])->save();
     }
-    $accounts[$role] = ['id' => (string) $user->id, 'email' => $user->email];
+    $accounts[$role] = ['id' => (string) $user->id, 'email' => $user->email, 'account_id' => $user->offlineAccountId()];
 }
 $image = imagecreatetruecolor(240, 140);
 imagefill($image, 0, 0, imagecolorallocate($image, 7, 101, 93));

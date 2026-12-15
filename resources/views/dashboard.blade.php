@@ -123,6 +123,10 @@
     {{-- Verified Citizen badge status (Member-3) --}}
     @include('citizen.verification.partials._dashboard-card')
 
+    <div class="mt-8">
+        @include('reports.partials._offline-recovery')
+    </div>
+
     <!-- Logout -->
     <form
         method="POST"

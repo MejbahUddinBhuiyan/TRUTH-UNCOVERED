@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
+use App\Exceptions\OfflineWorkspaceConflict;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
+use LogicException;
 
 class User extends Authenticatable
 {
@@ -24,6 +27,8 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'offline_account_id',
+        'offline_access_revoked_at',
     ];
 
     protected function casts(): array
@@ -33,7 +38,31 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_admin' => 'boolean',
             'citizen_verified_at' => 'datetime',
+            'offline_access_revoked_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (User $user): void {
+            // Never derive this identity from an email, reusable numeric ID, or input.
+            $user->offline_account_id = (string) Str::uuid();
+        });
+        static::updating(function (User $user): void {
+            if ($user->isDirty('offline_account_id')) {
+                throw new LogicException('The offline account identity is immutable.');
+            }
+        });
+    }
+
+    public function offlineAccountId(): string
+    {
+        if (! is_string($this->offline_account_id) || ! Str::isUuid($this->offline_account_id)
+            || $this->offline_access_revoked_at !== null) {
+            throw new OfflineWorkspaceConflict('ACCOUNT_CHANGED');
+        }
+
+        return $this->offline_account_id;
     }
 
     /**

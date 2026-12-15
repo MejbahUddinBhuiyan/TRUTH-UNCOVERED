@@ -25,6 +25,7 @@ config([
     'cache.default' => 'file',
     'cache.stores.file.path' => $runtime.'/storage/framework/cache/data',
     'evidence.storage_root' => $runtime.'/storage/app/private/vault',
+    'offline.recovery_key_path' => $runtime.'/storage/app/private/offline-recovery.key',
 ]);
 DB::purge();
 if (! $app->environment('testing') || DB::connection()->getDriverName() !== 'sqlite'

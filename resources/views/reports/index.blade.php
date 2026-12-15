@@ -29,6 +29,8 @@
 </section>
 
 <section class="mx-auto max-w-7xl space-y-8 px-5 py-10">
+    @include('reports.partials._offline-recovery')
+
     @if (session('status'))
         <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-900" role="status">
             {{ session('status') }}

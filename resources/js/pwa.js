@@ -8,6 +8,13 @@ const LANGUAGE_KEY = 'truth-uncovered-language';
  * No authentication information is saved.
  */
 function rememberLanguage() {
+    // Public shells have a fixed HTML language, not a server-selected locale.
+    // Reopening one must preserve the citizen's existing language preference.
+    if (document.querySelector('[data-simple-offline], [data-offline-mode="standalone"]')) {
+        try { document.documentElement.lang = localStorage.getItem(LANGUAGE_KEY) === 'bn' ? 'bn' : 'en'; }
+        catch { /* Keep the public shell default if preferences are unavailable. */ }
+        return;
+    }
     const locale = document.documentElement.lang;
 
     const language = locale === 'bn' ? 'bn' : 'en';
@@ -35,9 +42,9 @@ async function registerServiceWorker() {
             if (!registration.waiting) return;
             // The workspace decides when the user has saved or safely discarded
             // edits. Installing an update never reloads a page automatically.
-            window.dispatchEvent(new CustomEvent('truth-uncovered:update-available', {
-                detail: { activate: () => registration.waiting?.postMessage({ type: 'ACTIVATE_UPDATE' }) },
-            }));
+            const detail = { activate: () => registration.waiting?.postMessage({ type: 'ACTIVATE_UPDATE' }) };
+            window.truthUncoveredUpdate = detail;
+            window.dispatchEvent(new CustomEvent('truth-uncovered:update-available', { detail }));
         };
         announceUpdate();
         registration.addEventListener('updatefound', () => {
@@ -48,8 +55,17 @@ async function registerServiceWorker() {
         });
         navigator.serviceWorker.addEventListener('controllerchange', () => {
             if (previouslyControlled) {
+                window.truthUncoveredUpdate = { ...window.truthUncoveredUpdate, required: true };
                 window.dispatchEvent(new CustomEvent('truth-uncovered:update-required'));
             }
+        });
+        let formChanged = false;
+        document.addEventListener('input', (event) => { if (event.target.closest?.('form')) formChanged = true; });
+        navigator.serviceWorker.addEventListener('message', (event) => {
+            if (event.data?.type !== 'PREPARE_UPDATE') return;
+            const detail = { ready: !formChanged };
+            window.dispatchEvent(new CustomEvent('truth-uncovered:update-prepare', { detail }));
+            event.source?.postMessage({ type: 'UPDATE_READY', token: event.data.token, ready: detail.ready === true });
         });
 
         console.info(

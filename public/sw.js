@@ -1,7 +1,6 @@
 const CACHE_PREFIX = 'truth-uncovered-shell-';
 
-const CACHE_NAME = `${CACHE_PREFIX}v7`;
-
+const CACHE_NAME = `${CACHE_PREFIX}v11`;
 const OFFLINE_PAGE = '/offline.html';
 
 const OFFLINE_WORKSPACE = '/offline-report.html';
@@ -10,6 +9,10 @@ const STATIC_FILES = [
     OFFLINE_PAGE,
 
     OFFLINE_WORKSPACE,
+
+    '/offline-legacy.html',
+
+    '/simple-offline.css',
 
     '/offline-report.css',
 
@@ -48,17 +51,46 @@ const STATIC_FILES = [
     '/build/offline/notifications.js',
 
     '/build/offline/reference.json',
+
+    '/build/offline/simple.js',
+    '/build/offline/simple-storage.js',
+    '/build/offline/simple-sync.js',
+    '/build/offline/simple-view.js',
+    '/build/offline/simple-i18n.js',
+    '/build/offline/online-bridge.js',
 ];
 
 // Activation is explicitly requested by the page after its saved-edit check.
 // Cache updates never inspect or delete IndexedDB vaults.
+const updateChecks = new Map();
 self.addEventListener('message', (event) => {
-    if (event.data?.type !== 'ACTIVATE_UPDATE' || !event.source?.url) return;
+    if (!event.source?.url) return;
     try {
-        if (new URL(event.source.url).origin === self.location.origin) {
-            event.waitUntil(self.skipWaiting());
+        if (new URL(event.source.url).origin !== self.location.origin) return;
+    } catch { return; /* Ignore malformed messages from an unknown client. */ }
+    if (event.data?.type === 'UPDATE_READY') {
+        const check = updateChecks.get(event.data.token);
+        if (check?.pending.has(event.source.id)) {
+            check.pending.delete(event.source.id);
+            check.allowed &&= event.data.ready === true;
+            if (!check.pending.size) check.finish();
         }
-    } catch { /* Ignore malformed messages from an unknown client. */ }
+        return;
+    }
+    if (event.data?.type !== 'ACTIVATE_UPDATE') return;
+    event.waitUntil((async () => {
+        const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        const token = crypto.randomUUID();
+        const allowed = await new Promise((resolve) => {
+            const check = { pending: new Set(windows.map((client) => client.id)), allowed: true,
+                finish: () => { clearTimeout(timer); updateChecks.delete(token); resolve(check.allowed && !check.pending.size); } };
+            const timer = setTimeout(check.finish, 5000);
+            updateChecks.set(token, check);
+            for (const client of windows) client.postMessage({ type: 'PREPARE_UPDATE', token });
+            if (!windows.length) check.finish();
+        });
+        if (allowed) await self.skipWaiting();
+    })());
 });
 
 /*
@@ -171,15 +203,9 @@ self.addEventListener('fetch', (event) => {
                     );
 
                     const destination =
-                        url.pathname ===
-                            OFFLINE_WORKSPACE ||
-
-                        url.pathname ===
-                            '/reports/create'
-
-                            ? OFFLINE_WORKSPACE
-
-                            : OFFLINE_PAGE;
+                        url.pathname === '/offline-legacy.html' ? '/offline-legacy.html'
+                            : [OFFLINE_WORKSPACE, '/reports/create', '/login'].includes(url.pathname)
+                                ? OFFLINE_WORKSPACE : OFFLINE_PAGE;
 
                     const fallback =
                         await cache.match(

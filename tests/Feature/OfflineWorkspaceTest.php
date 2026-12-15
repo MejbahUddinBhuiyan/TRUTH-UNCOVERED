@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Report;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -70,7 +71,7 @@ class OfflineWorkspaceTest extends TestCase
             ]);
     }
 
-    public function test_citizen_report_page_contains_offline_workspace(): void
+    public function test_citizen_report_page_links_to_simplified_offline_reporting(): void
     {
         $user = User::factory()->create();
 
@@ -79,12 +80,9 @@ class OfflineWorkspaceTest extends TestCase
             ->get(route('reports.create'))
             ->assertOk()
             ->assertSee('report-wizard')
-            ->assertSee('data-offline-workspace', false)
-            ->assertSee('data-offline-mode="online"', false)
-            ->assertSee(
-                'data-offline-owner="'.$user->getKey().'"',
-                false
-            );
+            ->assertSee('data-simple-offline-link', false)
+            ->assertSee('/offline-report.html', false)
+            ->assertDontSee('data-offline-workspace', false);
     }
 
     public function test_administrator_report_page_does_not_contain_citizen_workspace(): void
@@ -100,8 +98,32 @@ class OfflineWorkspaceTest extends TestCase
             ->get(route('reports.create'))
             ->assertOk()
             ->assertDontSee(
-                'data-offline-workspace',
+                'data-simple-offline-link',
                 false
             );
+    }
+
+    public function test_normal_citizen_pages_omit_legacy_recovery_and_keep_the_evidence_vault_in_both_languages(): void
+    {
+        $user = User::factory()->create();
+        $report = Report::factory()->draft()->create(['user_id' => $user->id]);
+
+        foreach (['en', 'bn'] as $locale) {
+            foreach (['dashboard', 'reports.index', 'reports.create'] as $page) {
+                $this->actingAs($user)->withSession(['locale' => $locale])->get(route($page))
+                    ->assertOk()
+                    ->assertSee('/offline-report.html', false)
+                    ->assertDontSee('/offline-legacy.html', false)
+                    ->assertDontSee('Offline Reporting Vault')
+                    ->assertDontSee('Recover earlier saved drafts');
+            }
+
+            $this->withSession(['locale' => $locale])->get(route('reports.show', $report))
+                ->assertOk()
+                ->assertSee(route('evidence.index', $report), false);
+            $this->get(route('evidence.index', $report))
+                ->assertOk()
+                ->assertSee(route('evidence.store', $report), false);
+        }
     }
 }

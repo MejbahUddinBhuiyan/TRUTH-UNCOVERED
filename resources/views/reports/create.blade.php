@@ -49,17 +49,16 @@
 
             @unless(auth()->user()->isAdmin())
 
-                <link
-                    rel="stylesheet"
-                    href="{{ asset('offline-report.css') }}"
-                >
+                <link rel="stylesheet" href="{{ asset('offline-report.css') }}">
 
-                <section
-                    class="tu-offline-panel mt-6"
-                    data-offline-workspace
-                    data-offline-mode="online"
-                    data-offline-owner="{{ auth()->id() }}"
-                ></section>
+                <p class="mt-6 text-sm text-slate-600">
+                    <a
+                        href="{{ url('/offline-report.html') }}"
+                        class="font-bold text-[#07655d] hover:underline"
+                        data-simple-offline-link
+                        data-offline-email="{{ auth()->user()->email }}"
+                    >{{ app()->getLocale() === 'bn' ? 'এই ডিভাইসে সংরক্ষিত রিপোর্ট খুলুন' : 'Open reports saved on this device' }}</a>
+                </p>
 
                 <noscript>
 

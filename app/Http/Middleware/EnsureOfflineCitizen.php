@@ -34,6 +34,9 @@ class EnsureOfflineCitizen
         }
         $response->headers->set('Cache-Control', 'private, no-store');
         $response->headers->set('Referrer-Policy', 'same-origin');
+        if ($correlation = $request->attributes->get('safe_error_correlation')) {
+            $response->headers->set('X-Correlation-ID', $correlation);
+        }
 
         return $response;
     }

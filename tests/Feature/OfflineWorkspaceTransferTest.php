@@ -83,7 +83,8 @@ class OfflineWorkspaceTransferTest extends TestCase
     private function submit(array $data, array $extra = [])
     {
         return $this->actingAs($this->citizen)->postJson(route('reports.offline-api.submit', $data['client_uuid']), [
-            'owner' => $data['owner'], 'client_version' => $data['client_version'], 'confirmed' => true, ...$extra,
+            'owner' => $data['owner'], 'client_version' => $data['client_version'], 'confirmed' => true,
+            ...Arr::only($data, ['account_id', 'intended_email']), ...$extra,
         ]);
     }
 
@@ -184,6 +185,35 @@ class OfflineWorkspaceTransferTest extends TestCase
             ->assertOk()->assertJsonPath('data.payload.title', $data['payload']['title'])
             ->assertJsonPath('data.client_version', 1)->assertJsonPath('data.sync_complete', true);
         $this->assertDatabaseCount('report_status_histories', 1);
+    }
+
+    public function test_simplified_client_binds_durable_identity_for_drafts_and_queued_submission(): void
+    {
+        $data = [...$this->data(), 'intended_email' => $this->citizen->email, 'account_id' => $this->citizen->offlineAccountId()];
+        $this->sync($data)->assertCreated()->assertJsonPath('data.report_status', 'draft');
+        $wrong = [...$data, 'account_id' => (string) Str::uuid()];
+        $this->sync($wrong)->assertConflict()->assertJsonPath('code', 'ACCOUNT_CHANGED')->assertJsonMissingPath('data');
+        $this->submit($data, ['account_id' => $wrong['account_id']])->assertConflict()
+            ->assertJsonPath('code', 'ACCOUNT_CHANGED')->assertJsonMissingPath('data');
+        $this->assertSame(ReportStatus::Draft, Report::query()->firstOrFail()->status);
+        // A legitimate email change retains the same durable ownership proof.
+        $this->citizen->update(['email' => 'fictional-new-address@example.test']);
+        $first = $this->submit($data, ['intended_email' => $this->citizen->email])->assertOk()
+            ->assertJsonPath('data.report_status', 'submitted')->json('data.reference');
+        $this->submit($data, ['intended_email' => $this->citizen->email])->assertOk()
+            ->assertJsonPath('data.reference', $first);
+        $this->assertDatabaseCount('reports', 1);
+        $this->assertDatabaseCount('public_case_summaries', 0);
+    }
+
+    public function test_session_revalidation_does_not_consume_the_submission_rate_limit(): void
+    {
+        $data = $this->data();
+        $this->sync($data)->assertCreated();
+        for ($attempt = 0; $attempt < 12; $attempt++) {
+            $this->getJson(route('reports.offline-api.context'))->assertOk();
+        }
+        $this->submit($data)->assertOk()->assertJsonPath('data.report_status', 'submitted');
     }
 
     public function test_legacy_drafts_can_link_without_losing_payload_or_incrementing_revision(): void

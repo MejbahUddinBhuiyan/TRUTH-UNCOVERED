@@ -3,7 +3,10 @@
 use App\Models\OfflineDraft;
 use App\Models\PublicCaseSummary;
 use App\Models\Report;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 $root = dirname(__DIR__, 2);
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -13,7 +16,15 @@ if (! is_string($path)) {
 }
 
 // These source/test mappings exist only in this isolated test router.
-if (preg_match('#^/resources/js/offline/([a-z-]+\.js)$#', $path, $match)) {
+if (preg_match('#^/build/offline/([a-z0-9-]+\.js)$#', $path, $match)) {
+    $file = $root.'/resources/js/'.($match[1] === 'pwa.js' ? 'pwa.js' : 'offline/'.$match[1]);
+    if (is_file($file)) {
+        header('Content-Type: text/javascript; charset=UTF-8');
+        readfile($file);
+        exit;
+    }
+}
+if (preg_match('#^/resources/js/offline/([a-z0-9-]+\.js)$#', $path, $match)) {
     $file = $root.'/resources/js/offline/'.$match[1];
     if (is_file($file)) {
         header('Content-Type: text/javascript; charset=UTF-8');
@@ -64,6 +75,50 @@ if ($path === '/__e2e/state') {
         'offline_drafts' => OfflineDraft::query()->get(['client_uuid', 'client_version', 'status', 'submitted_at']),
         'public_summary_count' => PublicCaseSummary::query()->count(),
     ], JSON_THROW_ON_ERROR);
+    exit;
+}
+if ($path === '/__e2e/enrollment-account') {
+    // Fictional accounts only, inside bootstrap.php's guarded disposable SQLite
+    // runtime. This fixture controller is never registered in application routes.
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST'
+        || ! hash_equals((string) getenv('TU_E2E_CONTROL'), (string) ($_SERVER['HTTP_X_E2E_KEY'] ?? ''))) {
+        http_response_code(403);
+        exit;
+    }
+    $input = json_decode(file_get_contents('php://input'), true, 8, JSON_THROW_ON_ERROR);
+    $action = $input['action'] ?? '';
+    if ($action === 'create') {
+        $user = User::factory()->create([
+            'name' => 'Fictional enrollment browser test',
+            'email' => 'e2e-enrollment-'.Str::uuid().'@example.test',
+            'password' => Hash::make((string) getenv('TU_E2E_PASSWORD')),
+        ]);
+    } else {
+        $user = User::query()->findOrFail($input['id'] ?? '');
+        if (! preg_match('/^e2e-enrollment-[a-f0-9-]+@example\.test$/', $user->email)) {
+            http_response_code(403);
+            exit;
+        }
+        if ($action === 'revoke') {
+            $user->forceFill(['offline_access_revoked_at' => now()])->save();
+        } elseif ($action === 'change-email') {
+            $user->forceFill(['email' => 'e2e-enrollment-'.Str::uuid().'@example.test'])->save();
+        } elseif ($action === 'replace') {
+            $email = $user->email;
+            $user->delete();
+            $user = User::factory()->create([
+                'name' => 'Fictional replacement enrollment browser test', 'email' => $email,
+                'password' => Hash::make((string) getenv('TU_E2E_PASSWORD')),
+            ]);
+        } else {
+            http_response_code(422);
+            exit;
+        }
+    }
+    header('Content-Type: application/json');
+    header('Cache-Control: private, no-store');
+    echo json_encode(['id' => (string) $user->id, 'email' => $user->email,
+        'account_id' => $user->getRawOriginal('offline_account_id')], JSON_THROW_ON_ERROR);
     exit;
 }
 

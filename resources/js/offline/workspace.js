@@ -107,9 +107,9 @@ async function initializeWorkspace(root) {
         ? 'bn'
         : 'en';
 
-    let owner = standalone
-        ? readPreference(OWNER_KEY) || preference(GUEST_HINT)
-        : root.dataset.offlineOwner;
+    // Account choices come from the server's numeric identity. A remembered
+    // localStorage owner is a discovery hint, never authorization.
+    let owner = standalone ? preference(GUEST_HINT) : root.dataset.offlineOwner;
     let needsSetup = !owner;
     let connection = navigator.onLine ? "unreachable" : "offline";
     let latestContext = null;
@@ -154,13 +154,12 @@ async function initializeWorkspace(root) {
 
     async function populateVaultChoices() {
         const selector = find('[data-vault-choice]');
-        const guests = await listGuestVaults();
+        const guests = await listGuestVaults().catch(() => []);
         selector.replaceChildren(new Option(t('new_guest'), 'new_guest'));
         for (const [index, guest] of guests.entries()) selector.add(new Option(`${t('guest_vault')} ${index + 1}`, guest));
-        const remembered = standalone ? readPreference(OWNER_KEY) : root.dataset.offlineOwner;
-        const account = validOwner(owner) ? owner : validOwner(remembered) ? remembered : null;
+        const account = latestContext?.role === 'citizen' && validOwner(latestContext.owner) ? latestContext.owner : null;
         if (account) selector.add(new Option(`${t('account_vault')} ${account}`, account));
-        if (owner && (validOwner(owner) || guests.includes(owner))) selector.value = owner;
+        if (owner && (owner === account || guests.includes(owner))) selector.value = owner;
         else { owner = null; selector.value = 'new_guest'; }
         needsSetup = !owner || !await vaultExists(owner);
         renderState();
@@ -502,10 +501,18 @@ async function initializeWorkspace(root) {
 
     function acceptContext(context) {
         if (!context) return;
+        const previousOwner = latestContext?.owner;
         connection = context.connection;
         latestContext = context;
         if (context.known && validOwner(owner) && context.owner !== owner && vault) invalidateAccount();
         renderConnection();
+        if (context.known && context.owner !== previousOwner && !vault) {
+            if (context.role === 'citizen' && validOwner(context.owner)) {
+                owner = context.owner;
+                invalidated = false;
+            } else if (validOwner(owner)) owner = null;
+            void populateVaultChoices().catch(showError);
+        }
     }
 
     async function verifyOwner() {
@@ -1380,9 +1387,9 @@ async function initializeWorkspace(root) {
         }
     }
 
-    await populateVaultChoices();
     const initialContext = await sessionContext();
     acceptContext(initialContext);
+    await populateVaultChoices();
     if (!owner) setStatus('no_owner');
 
     translate();

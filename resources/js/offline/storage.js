@@ -58,6 +58,7 @@ function openDatabase() {
         const request = indexedDB.open(DB_NAME, DB_VERSION);
         let cancelled = false;
         let migrationError;
+        const timeout = setTimeout(() => { cancelled = true; reject(error('DATABASE_BLOCKED')); }, 6000);
         request.onupgradeneeded = () => {
             const db = request.result;
             // Add only missing stores. Never delete a user's database or records.
@@ -79,14 +80,15 @@ function openDatabase() {
             }
         };
         request.onsuccess = () => {
+            clearTimeout(timeout);
             const db = request.result;
             if (cancelled) { db.close(); return; }
             transactions.set(db, new Set());
             db.onversionchange = () => db.close();
             resolve(db);
         };
-        request.onerror = () => reject(migrationError || request.error);
-        request.onblocked = () => { cancelled = true; reject(error('DATABASE_BLOCKED')); };
+        request.onerror = () => { clearTimeout(timeout); reject(migrationError || request.error); };
+        request.onblocked = () => { clearTimeout(timeout); cancelled = true; reject(error('DATABASE_BLOCKED')); };
     });
 }
 

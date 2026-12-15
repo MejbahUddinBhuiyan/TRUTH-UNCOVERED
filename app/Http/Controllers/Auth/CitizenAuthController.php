@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -77,7 +79,7 @@ class CitizenAuthController extends Controller
     /**
      * Authenticate a user and redirect based on account type.
      */
-    public function login(Request $request): RedirectResponse
+    public function login(Request $request): RedirectResponse|JsonResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
@@ -92,6 +94,13 @@ class CitizenAuthController extends Controller
             $credentials,
             $request->boolean('remember')
         )) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'code' => 'AUTH_REQUIRED',
+                    'message' => __('citizen.invalid_credentials'),
+                ], 422)->header('Cache-Control', 'private, no-store');
+            }
+
             return back()
                 ->withErrors([
                     'email' => __('citizen.invalid_credentials'),
@@ -101,6 +110,20 @@ class CitizenAuthController extends Controller
 
         // Regenerate the session after successful authentication.
         $request->session()->regenerate();
+
+        if ($request->expectsJson()) {
+            $citizen = ! $request->user()->isAdmin();
+            $ready = $citizen && $request->user()->offline_access_revoked_at === null
+                && is_string($request->user()->offline_account_id) && Str::isUuid($request->user()->offline_account_id);
+
+            return response()->json([
+                'authenticated' => true,
+                'owner' => $request->user()->isAdmin() ? null : (string) $request->user()->id,
+                'account_id' => $ready ? $request->user()->offlineAccountId() : null,
+                'offline_status' => $citizen ? ($ready ? 'ready' : 'revoked') : null,
+                'role' => $request->user()->isAdmin() ? 'admin' : 'citizen',
+            ])->header('Cache-Control', 'private, no-store');
+        }
 
         // Administrators always enter the Admin Dashboard.
         if ($request->user()->isAdmin()) {
