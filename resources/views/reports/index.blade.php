@@ -1,9 +1,11 @@
 @extends('layouts.site')
 @use('App\Support\TrustDisplay')
+@use('App\Support\CasePresentation')
 
 @section('title', __('report_making.page_title_index'))
 
 @section('content')
+<div data-case-list-page data-case-login-url="{{ route('login') }}">
 
 <section class="bg-gradient-to-br from-[#f1f8f4] to-[#e3f0e9] py-14">
     <div class="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-6 px-5">
@@ -184,6 +186,20 @@
                                 {{ $report->title ?: __('report_making.details.draft_badge') }}
                             </h2>
 
+                            @if ($report->isSubmitted() && $report->submitted_at && filled($report->reference))
+                                <p class="text-base font-semibold leading-7 text-[#07655d]">
+                                    {{ __('cases.ui.current_stage') }}:
+                                    {{ $report->effectiveCaseStage()?->label() }}
+                                </p>
+                                @if (in_array($report->status->value, ['under_review', 'needs_info', 'rejected'], true))
+                                    <p class="font-semibold text-slate-700">{{ $report->status->label() }}</p>
+                                @endif
+                                <p class="text-sm leading-6 text-slate-600">
+                                    {{ __('cases.ui.last_updated') }}:
+                                    {{ CasePresentation::date(CasePresentation::lastUpdated($report)) }}
+                                </p>
+                            @endif
+
                             <div class="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500">
                                 @if ($report->division)
                                     <span>
@@ -206,6 +222,12 @@
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2">
+                            @if ($report->isSubmitted() && $report->submitted_at && filled($report->reference))
+                                <a href="{{ route('reports.case', $report) }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#07655d] px-4 py-3 text-base font-bold text-white hover:bg-[#054f49]" data-track-case>
+                                    @include('cases._icon', ['icon' => 'case_stage_changed'])
+                                    {{ __('cases.ui.track_case') }}
+                                </a>
+                            @endif
                             <a
                                 href="{{ route('reports.show', $report) }}"
                                 class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-[#102f3a] hover:border-[#07655d] hover:text-[#07655d]"
@@ -248,4 +270,5 @@
     @endif
 </section>
 
+</div>
 @endsection

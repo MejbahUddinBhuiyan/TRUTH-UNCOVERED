@@ -62,5 +62,6 @@
     <footer class="border-t border-slate-200 bg-white"><div class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-6 py-5 text-xs text-slate-500"><span>&copy; {{ date('Y') }} Truth Uncovered</span><span>{{ __('admin.common.footer') }}</span></div></footer>
 </div>
     @include('partials.toast-flash')
+    @include('cases._messages')
 </body>
 </html>

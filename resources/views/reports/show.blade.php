@@ -6,6 +6,7 @@
 ]))
 
 @section('content')
+<div data-case-report-page data-case-login-url="{{ route('login') }}">
 
 <section class="bg-gradient-to-br from-[#f1f8f4] to-[#e3f0e9] py-14">
     <div class="mx-auto max-w-6xl px-5">
@@ -36,6 +37,12 @@
                 {{ $report->reference ?? __('report_making.list.not_submitted_ref') }}
             </span>
         </p>
+        @if ($report->isSubmitted() && $report->submitted_at && filled($report->reference))
+            <a href="{{ route('reports.case', $report) }}" class="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#07655d] px-5 py-3 text-base font-bold text-white hover:bg-[#054f49]" data-track-case>
+                @include('cases._icon', ['icon' => 'case_stage_changed'])
+                {{ __('cases.ui.track_case') }}
+            </a>
+        @endif
     </div>
 </section>
 
@@ -225,4 +232,5 @@
     </div>
 </section>
 
+</div>
 @endsection

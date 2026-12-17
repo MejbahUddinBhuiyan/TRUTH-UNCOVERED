@@ -53,7 +53,7 @@
 
 @endphp
 
-<div class="space-y-6">
+<div data-case-admin-page data-case-login-url="{{ route('login') }}" class="space-y-6">
 
     {{-- Navigation --}}
     <a href="{{ route('admin.reports.index') }}"
@@ -173,6 +173,10 @@
 
         </div>
     </section>
+
+    @if (isset($case))
+        @include('admin.reports.partials._case-tracking')
+    @endif
 
     {{-- Description and evidence --}}
     <div class="grid gap-6 xl:grid-cols-3">
@@ -330,17 +334,18 @@
 
     </section>
 
-    @if (in_array($report->status, [\App\Enums\ReportStatus::Verified, \App\Enums\ReportStatus::ActionTaken, \App\Enums\ReportStatus::Closed], true))
+    @if (! isset($case) && in_array($report->status, [\App\Enums\ReportStatus::Verified, \App\Enums\ReportStatus::ActionTaken, \App\Enums\ReportStatus::Closed], true))
         @include('admin.reports._lifecycle')
     @endif
 
     {{-- Status history --}}
-    <section class="rounded-2xl border border-slate-200
+    <details class="group rounded-2xl border border-slate-200
                     bg-white p-6 shadow-sm">
 
-        <h2 class="text-xl font-extrabold">
-            {{ $t['history'] }}
-        </h2>
+        <summary class="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-xl font-extrabold focus:outline-none focus:ring-2 focus:ring-[#07655d]">
+            <span>{{ $t['history'] }}</span>
+            <svg aria-hidden="true" class="h-5 w-5 shrink-0 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+        </summary>
 
         <div class="mt-5 space-y-4">
 
@@ -384,7 +389,7 @@
             @endforelse
 
         </div>
-    </section>
+    </details>
 
 </div>
 @endsection

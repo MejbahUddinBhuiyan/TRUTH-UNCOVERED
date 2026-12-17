@@ -17,6 +17,7 @@ class SensitiveExceptionReporter
         return $request !== null && $request->is(
             'reports', 'reports/*', 'evidence/*', 'api/v1/reports',
             'api/v1/reports/*', 'api/v1/evidence/*', 'api/v1/offline-drafts*',
+            'admin/reports/*/case-stage', 'admin/reports/*/tracking',
             'login', 'register', 'logout'
         );
     }

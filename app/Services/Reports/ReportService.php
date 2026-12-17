@@ -2,6 +2,7 @@
 
 namespace App\Services\Reports;
 
+use App\Enums\CaseStage;
 use App\Enums\IdentityDisplayMode;
 use App\Enums\ReportCategory;
 use App\Enums\ReportStatus;
@@ -162,6 +163,8 @@ class ReportService
 
             $locked->reference = $this->referenceGenerator->nextForYear(now());
             $locked->status = ReportStatus::Submitted;
+            $locked->case_stage = CaseStage::Received;
+            $locked->case_stage_version = 0;
             $locked->submitted_at = now();
             $locked->save();
 

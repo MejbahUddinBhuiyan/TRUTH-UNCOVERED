@@ -26,11 +26,14 @@ test('service worker installs only approved public assets and preserves unrelate
         localStorage.setItem('fictional-preservation-proof', 'preserved');
     });
     await install(page);
-    const state = await page.evaluate(async () => ({
-        names: await caches.keys(),
-        assets: (await (await caches.open('truth-uncovered-shell-v10')).keys()).map((request) => new URL(request.url).pathname).sort(),
-        proof: localStorage.getItem('fictional-preservation-proof'),
-    }));
+    const state = await page.evaluate(async () => {
+        const names = await caches.keys();
+        const shells = names.filter((name) => name.startsWith('truth-uncovered-shell-'));
+        return { names, shells,
+            assets: shells.length === 1 ? (await (await caches.open(shells[0])).keys()).map((request) => new URL(request.url).pathname).sort() : [],
+            proof: localStorage.getItem('fictional-preservation-proof') };
+    });
+    expect(state.shells).toHaveLength(1);
     expect(state.assets).toEqual(approved);
     expect(state.names).not.toContain('truth-uncovered-shell-v6');
     expect(state.names).toContain('fictional-unrelated-cache');
@@ -38,7 +41,7 @@ test('service worker installs only approved public assets and preserves unrelate
 
     await page.request.get('/reports/offline-context');
     await page.goto('/login');
-    const cached = await page.evaluate(async () => (await (await caches.open('truth-uncovered-shell-v10')).keys()).map((request) => new URL(request.url).pathname));
+    const cached = await page.evaluate(async (name) => (await (await caches.open(name)).keys()).map((request) => new URL(request.url).pathname), state.shells[0]);
     expect(cached.sort()).toEqual(approved);
     expect(cached.some((name) => name.startsWith('/api/') || name.startsWith('/admin/') || name.startsWith('/reports/'))).toBe(false);
 });

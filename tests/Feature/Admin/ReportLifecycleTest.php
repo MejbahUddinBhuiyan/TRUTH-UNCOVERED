@@ -235,10 +235,11 @@ class ReportLifecycleTest extends TestCase
         foreach (['en', 'bn'] as $locale) {
             $report = $this->report();
             $this->withSession(['locale' => $locale])->get(route('admin.reports.show', $report))
-                ->assertOk()->assertSee(__('admin.lifecycle.heading', [], $locale))
-                ->assertSee(__('admin.lifecycle.actions.action_taken', [], $locale))
+                ->assertOk()->assertSee(__('cases.ui.admin_title', [], $locale))
+                ->assertSee(__('cases.stages.action_taken', [], $locale))
                 ->assertSee(__('admin.review.no_actions', [], $locale))
-                ->assertSee('name="lifecycle_revision"', false)
+                ->assertSee('name="revision"', false)
+                ->assertDontSee('name="lifecycle_revision"', false)
                 ->assertDontSee('action="'.route('admin.reports.status', $report).'"', false);
             $this->post(route('admin.reports.lifecycle', $report), [
                 ...$this->payload($report), 'lifecycle_note' => 'short',
@@ -249,7 +250,7 @@ class ReportLifecycleTest extends TestCase
                 ->assertSessionHas('success', __('admin.lifecycle.saved', [], $locale));
             $report->refresh();
             $this->get(route('admin.reports.show', $report))->assertOk()
-                ->assertSee(__('admin.lifecycle.actions.closed', [], $locale));
+                ->assertSee(__('cases.stages.closed', [], $locale));
         }
     }
 
@@ -257,7 +258,8 @@ class ReportLifecycleTest extends TestCase
     {
         $report = $this->report(ReportStatus::Closed);
         $this->actingAs(User::factory()->admin()->create())->get(route('admin.reports.show', $report))
-            ->assertOk()->assertSee(__('admin.lifecycle.no_actions'))
+            ->assertOk()->assertSee(__('cases.ui.no_next_stage'))
+            ->assertDontSee('data-case-stage-form', false)
             ->assertDontSee('name="lifecycle_note"', false);
     }
 

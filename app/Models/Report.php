@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CaseStage;
 use App\Enums\IdentityDisplayMode;
 use App\Enums\ReportCategory;
 use App\Enums\ReportStatus;
@@ -42,6 +43,8 @@ class Report extends Model
         return [
             'category' => ReportCategory::class,
             'status' => ReportStatus::class,
+            'case_stage' => CaseStage::class,
+            'case_stage_version' => 'integer',
             'identity_preference' => IdentityDisplayMode::class,
             'incident_date' => 'date',
             'submitted_at' => 'datetime',
@@ -95,6 +98,21 @@ class Report extends Model
     public function evidenceItems(): HasMany
     {
         return $this->hasMany(EvidenceItem::class);
+    }
+
+    public function followUps(): HasMany
+    {
+        return $this->hasMany(ReportFollowUp::class)->orderBy('submitted_at')->orderBy('id');
+    }
+
+    /** Historical workflow values are projected without rewriting old records. */
+    public function effectiveCaseStage(): ?CaseStage
+    {
+        if ($this->isDraft()) {
+            return null;
+        }
+
+        return $this->case_stage ?? CaseStage::fromReportStatus($this->status);
     }
 
     public function publicationReview(): HasOne

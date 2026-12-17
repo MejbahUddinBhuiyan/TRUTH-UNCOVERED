@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\CaseStage;
 use App\Enums\ReportStatus;
 use App\Models\EvidenceItem;
 use App\Models\OfflineDraft;
@@ -128,6 +129,7 @@ class OfflineWorkspaceTransferTest extends TestCase
         $this->assertDatabaseCount('public_case_summaries', 0);
         $this->assertCount(0, $this->vaultFiles());
         $this->assertTrue(Schema::hasColumns('offline_drafts', ['report_id', 'sync_manifest', 'submission_receipt', 'report_fingerprint']));
+        $this->assertNull($report->effectiveCaseStage());
     }
 
     public function test_repeated_sync_and_versioned_updates_are_idempotent(): void
@@ -349,6 +351,9 @@ class OfflineWorkspaceTransferTest extends TestCase
         $this->submit($data, ['confirmed' => false])->assertUnprocessable();
         $first = $this->submit($data)->assertOk()->assertJsonPath('result', 'submitted')->assertJsonPath('data.report_status', 'submitted')->json('data');
         $this->assertNotNull($first['reference']);
+        $report = Report::query()->firstOrFail();
+        $this->assertSame(CaseStage::Received, $report->case_stage);
+        $this->assertSame(0, $report->case_stage_version);
         $this->submit($data)->assertOk()->assertJsonPath('result', 'unchanged')->assertJsonPath('data.reference', $first['reference']);
         $this->sync($data)->assertOk()->assertJsonPath('result', 'submitted')->assertJsonPath('data.report_uuid', $first['report_uuid']);
         $this->assertDatabaseCount('reports', 1);

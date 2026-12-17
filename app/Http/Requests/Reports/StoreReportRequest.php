@@ -51,6 +51,8 @@ class StoreReportRequest extends FormRequest
 
             // Prevent ordinary citizens from setting verification or approval states.
             'status' => ['prohibited'],
+            'case_stage' => ['prohibited'],
+            'case_stage_version' => ['prohibited'],
             'reference' => ['prohibited'],
             'submitted_at' => ['prohibited'],
             'user_id' => ['prohibited'],

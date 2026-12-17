@@ -465,5 +465,6 @@
     </footer>
 
     @include('partials.toast-flash')
+    @include('cases._messages')
 </body>
 </html>

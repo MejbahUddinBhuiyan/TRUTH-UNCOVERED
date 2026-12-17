@@ -1,10 +1,15 @@
 <?php
 
+use App\Enums\CaseStage;
+use App\Enums\ReportStatus;
+use App\Models\AdminAuditEvent;
 use App\Models\OfflineDraft;
 use App\Models\PublicCaseSummary;
 use App\Models\Report;
 use App\Models\User;
+use App\Services\Evidence\EvidenceVaultService;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -119,6 +124,91 @@ if ($path === '/__e2e/enrollment-account') {
     header('Cache-Control: private, no-store');
     echo json_encode(['id' => (string) $user->id, 'email' => $user->email,
         'account_id' => $user->getRawOriginal('offline_account_id')], JSON_THROW_ON_ERROR);
+    exit;
+}
+
+if ($path === '/__e2e/case-fixtures') {
+    // This router runs only after bootstrap.php has verified its disposable
+    // SQLite/runtime path. These fictional fixtures are not application routes.
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST'
+        || ! hash_equals((string) getenv('TU_E2E_CONTROL'), (string) ($_SERVER['HTTP_X_E2E_KEY'] ?? ''))) {
+        http_response_code(403);
+        exit;
+    }
+    $input = json_decode(file_get_contents('php://input'), true, 8, JSON_THROW_ON_ERROR);
+    config(['duplicate_detection.enabled' => false]);
+    if (($input['action'] ?? '') === 'create') {
+        $status = ReportStatus::tryFrom((string) ($input['status'] ?? 'submitted'));
+        $ownerName = ($input['owner'] ?? 'citizen') === 'other' ? 'other' : 'citizen';
+        if ($status === null) {
+            http_response_code(422);
+            exit;
+        }
+        $owner = User::query()->where('email', 'e2e-'.$ownerName.'@example.test')->firstOrFail();
+        $report = Report::factory()->for($owner)->draft()->create([
+            'title' => 'Fictional case frontend '.Str::uuid(),
+            'description' => 'Fictional original citizen account that must remain unchanged during follow-up.',
+            'category' => 'Hazard', 'division' => 'Dhaka', 'district' => 'Dhaka',
+        ]);
+        if (! empty($input['evidence'])) {
+            app(EvidenceVaultService::class)->store($report, $owner, new UploadedFile(
+                $runtime.'/fictional.pdf', 'fictional-case-evidence.pdf', 'application/pdf', UPLOAD_ERR_OK, true
+            ));
+        }
+        $report->forceFill([
+            'status' => $status,
+            'case_stage' => CaseStage::fromReportStatus($status),
+            'reference' => $status === ReportStatus::Draft ? null : sprintf('TU-REP-2026-%06d', $report->id),
+            'submitted_at' => $status === ReportStatus::Draft || ! empty($input['empty_timeline']) ? null : now()->subDays(2),
+        ])->save();
+        if (! empty($input['historical_action'])) {
+            $admin = User::query()->where('email', 'e2e-administrator@example.test')->firstOrFail();
+            foreach ([['under_review', 'verified'], ['verified', 'action_taken']] as $index => [$from, $to]) {
+                $report->statusHistories()->create([
+                    'changed_by' => $admin->id, 'from_status' => $from, 'to_status' => $to,
+                    'note' => 'Fictional real historical case update '.$to,
+                    'created_at' => now()->subDay()->addMinutes($index),
+                ]);
+            }
+            $report->forceFill(['status' => ReportStatus::ActionTaken, 'case_stage' => CaseStage::ActionTaken])->save();
+        }
+        if (! empty($input['private_event'])) {
+            $admin = User::query()->where('email', 'e2e-administrator@example.test')->firstOrFail();
+            AdminAuditEvent::create([
+                'actor_id' => $admin->id, 'report_id' => $report->id,
+                'action' => 'case.stage_changed', 'subject_type' => 'report',
+                'subject_id' => $report->uuid, 'subject_reference' => $report->reference,
+                'previous_state' => ['case_stage' => 'verified', 'version' => 0],
+                'new_state' => ['case_stage' => 'under_investigation', 'version' => 1,
+                    'explanation' => 'Fictional citizen-visible investigation update.'],
+                'reason' => 'PRIVATE-CASE-FRONTEND-REVIEWER-NOTE-73921',
+                'created_at' => now()->subHour(),
+            ]);
+            $report->forceFill(['status' => ReportStatus::Verified,
+                'case_stage' => CaseStage::UnderInvestigation, 'case_stage_version' => 1])->save();
+        }
+    } elseif (($input['action'] ?? '') === 'snapshot') {
+        $report = Report::query()->where('uuid', $input['uuid'] ?? '')
+            ->where('title', 'like', 'Fictional case frontend %')->firstOrFail();
+    } else {
+        http_response_code(422);
+        exit;
+    }
+    $report->refresh();
+    header('Content-Type: application/json');
+    header('Cache-Control: private, no-store');
+    echo json_encode([
+        'uuid' => $report->uuid, 'reference' => $report->reference, 'title' => $report->title,
+        'raw_report' => $report->getRawOriginal(),
+        'follow_ups' => $report->followUps()->get()->map(fn ($entry) => [
+            'uuid' => $entry->uuid, 'content' => $entry->content,
+            'idempotency_key' => $entry->idempotency_key,
+        ]),
+        'evidence_count' => $report->evidenceItems()->count(),
+        'case_events' => AdminAuditEvent::query()->where('report_id', $report->id)
+            ->where('action', 'case.stage_changed')->count(),
+        'public_summary_count' => PublicCaseSummary::query()->count(),
+    ], JSON_THROW_ON_ERROR);
     exit;
 }
 

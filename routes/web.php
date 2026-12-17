@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ReportStatus;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EvidenceReviewController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Admin\ReportReviewController;
 use App\Http\Controllers\Auth\CitizenAuthController;
 use App\Http\Controllers\Web\LanguageController;
 use App\Http\Controllers\Web\PublicReportPageController;
+use App\Models\Report;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -62,7 +64,12 @@ Route::middleware('auth')->group(function () {
             return redirect()->route('admin.dashboard');
         }
 
-        return view('dashboard');
+        return view('dashboard', [
+            'recentCases' => Report::query()->forUser(auth()->user())
+                ->where('status', '!=', ReportStatus::Draft->value)
+                ->withMax('followUps', 'submitted_at')
+                ->latest('updated_at')->latest('id')->limit(5)->get(),
+        ]);
     })->name('dashboard');
 
     // Logout for citizens and administrators.
@@ -171,6 +178,11 @@ Route::prefix('admin')
             ->name('reports.status');
 
         // Later case progress uses its own workflow and mandatory form revision.
+        Route::get('/reports/{report}/tracking', [ReportReviewController::class, 'tracking'])
+            ->whereUuid('report')->name('reports.tracking');
+        Route::post('/reports/{report}/case-stage', [ReportLifecycleController::class, 'updateCase'])
+            ->whereUuid('report')->middleware('throttle:10,1')->name('reports.case-stage');
+
         Route::post('/reports/{report}/lifecycle', [ReportLifecycleController::class, 'update'])
             ->whereUuid('report')
             ->middleware('throttle:10,1')

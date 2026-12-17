@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Reports;
 
+use App\Enums\CaseStage;
 use App\Enums\ReportCategory;
 use App\Enums\ReportStatus;
 use App\Models\Institution;
@@ -58,6 +59,7 @@ class ReportWebTest extends TestCase
         $this->assertSame(ReportStatus::Draft, $report->status);
         $this->assertNull($report->reference);
         $this->assertNull($report->submitted_at);
+        $this->assertNull($report->effectiveCaseStage());
     }
 
     public function test_citizen_can_submit_complete_report_and_see_confirmation(): void
@@ -87,6 +89,8 @@ class ReportWebTest extends TestCase
         $response->assertRedirect(route('reports.confirmation', $report));
 
         $this->assertSame(ReportStatus::Submitted, $report->status);
+        $this->assertSame(CaseStage::Received, $report->case_stage);
+        $this->assertSame(0, $report->case_stage_version);
         $this->assertNotNull($report->submitted_at);
         $this->assertMatchesRegularExpression('/^TU-REP-\d{4}-000001$/', $report->reference);
         $this->assertSame($institution->name, $report->institution_name);

@@ -25,3 +25,46 @@
     outline: 2px solid #07655d;
     outline-offset: 3px;
 }
+
+html[lang="bn"] body {
+    font-family: 'Noto Sans Bengali', 'Nirmala UI', Vrinda, system-ui, sans-serif;
+}
+
+:is([data-case-page], [data-case-admin-page]) {
+    overflow-wrap: anywhere;
+}
+
+:is([data-case-page], [data-case-admin-page]) :is(input, textarea, fieldset) {
+    min-width: 0;
+    max-width: 100%;
+}
+
+:is([data-case-page], [data-case-admin-page]) :focus-visible {
+    outline: 3px solid #07655d;
+    outline-offset: 3px;
+}
+
+.case-page-active header button { min-height: 44px; min-width: 44px; }
+.case-page-active .tu-offline-dialog {
+    width: min(520px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    border: 1px solid #cbd5e1;
+    border-radius: 20px;
+    padding: 24px;
+    color: #102f3a;
+    background: white;
+    font: inherit;
+    line-height: 1.75;
+}
+.case-page-active .tu-offline-dialog::backdrop { background: rgb(16 47 58 / 60%); }
+.case-page-active .tu-offline-dialog h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 12px; }
+.case-page-active .tu-dialog-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.case-page-active .tu-dialog-actions button {
+    min-height: 44px; padding: 10px 18px; border: 1px solid #07655d;
+    border-radius: 12px; background: #07655d; color: white; font-weight: 700;
+}
+.case-page-active .tu-dialog-actions button:first-child { background: white; color: #07655d; }
+.case-page-active .tu-offline-dialog :focus-visible { outline: 3px solid #07655d; outline-offset: 3px; }
+[data-case-form-status][data-kind="error"] { border-color: #be123c; background: #fff1f2; color: #881337; }
+[data-case-form-status][data-kind="success"] { border-color: #047857; background: #ecfdf5; color: #064e3b; }

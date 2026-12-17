@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\CaseStage;
 use App\Enums\ReportStatus;
 use App\Enums\TrustStatus;
 use Illuminate\Database\Query\Builder;
@@ -16,6 +17,7 @@ class AdminAuditLogQuery
     public const ACTIONS = [
         'report.review_started', 'report.review_resumed', 'report.needs_info',
         'report.verified', 'report.rejected', 'report.action_taken', 'report.closed',
+        'case.stage_changed',
         'evidence.uploaded', 'evidence.previewed', 'evidence.downloaded',
         'evidence.deleted', 'evidence.integrity_checked', 'trust.recalculated',
         'publication.draft_saved', 'publication.authorized', 'publication.authorization_withdrawn',
@@ -165,6 +167,9 @@ class AdminAuditLogQuery
         }
 
         $safe = [];
+        if (in_array($data['case_stage'] ?? null, CaseStage::values(), true)) {
+            $safe['case_stage'] = $data['case_stage'];
+        }
         foreach (['approval_status' => ['pending', 'approved', 'rejected'], 'visibility' => ['published', 'hidden']] as $key => $values) {
             if (in_array($data[$key] ?? null, $values, true)) {
                 $safe[$key] = $data[$key];

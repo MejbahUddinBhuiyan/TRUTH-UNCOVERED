@@ -1,5 +1,6 @@
 import './bootstrap';
 import './admin';
+import './cases';
 import './pwa';
 import './offline/simple';
 

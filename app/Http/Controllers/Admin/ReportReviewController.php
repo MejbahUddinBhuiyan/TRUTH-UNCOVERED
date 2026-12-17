@@ -8,6 +8,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Report;
 use App\Services\AdminReportLifecycleService;
 use App\Services\AdminReportVerificationService;
+use App\Services\Reports\CaseTrackingService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -16,6 +18,12 @@ use Illuminate\View\View;
 
 class ReportReviewController extends Controller
 {
+    public function tracking(Request $request, Report $report, CaseTrackingService $tracking): JsonResponse
+    {
+        return response()->json(['data' => $tracking->project($report, $request->user())])
+            ->header('Cache-Control', 'private, no-store');
+    }
+
     /**
      * Display the administrator's report verification queue.
      */
@@ -134,6 +142,7 @@ class ReportReviewController extends Controller
             'reviewOptions' => $verificationService->availableTransitions($report->status),
             'reviewRevision' => $verificationService->revision($report),
             'lifecycleOptions' => $lifecycleService->availableTransitions($report->status),
+            'case' => app(CaseTrackingService::class)->project($report, request()->user()),
         ]);
     }
 

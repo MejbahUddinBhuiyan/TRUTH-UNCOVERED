@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\CaseStage;
 use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\CaseStageUpdateRequest;
 use App\Models\Report;
 use App\Services\AdminReportLifecycleService;
+use App\Services\Reports\CaseTrackingService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -13,6 +17,28 @@ use Illuminate\Validation\ValidationException;
 
 class ReportLifecycleController extends Controller
 {
+    public function updateCase(CaseStageUpdateRequest $request, Report $report, AdminReportLifecycleService $lifecycle): JsonResponse|RedirectResponse
+    {
+        $validated = $request->validated();
+        $updated = $lifecycle->transitionCase(
+            $report,
+            $request->user(),
+            CaseStage::from($validated['case_stage']),
+            $validated['explanation'],
+            $validated['private_notes'] ?? null,
+            $validated['revision']
+        );
+
+        if (! $request->expectsJson()) {
+            return redirect()->to(route('admin.reports.show', $report).'#case-tracking')
+                ->with('success', __('cases.client.stage_saved'));
+        }
+
+        return response()->json([
+            'data' => app(CaseTrackingService::class)->project($updated, $request->user()),
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
     public function update(Request $request, Report $report, AdminReportLifecycleService $lifecycle): RedirectResponse
     {
         abort_if($report->isDraft(), 404);

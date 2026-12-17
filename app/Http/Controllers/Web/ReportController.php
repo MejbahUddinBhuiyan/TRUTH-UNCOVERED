@@ -8,15 +8,20 @@ use App\Enums\ReportStatus;
 use App\Exceptions\ReportStateException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Reports\ReportFilterRequest;
+use App\Http\Requests\Reports\StoreReportFollowUpRequest;
 use App\Http\Requests\Reports\StoreReportRequest;
 use App\Http\Requests\Reports\UpdateReportDraftRequest;
 use App\Models\Institution;
 use App\Models\Report;
+use App\Services\Reports\CaseTrackingService;
+use App\Services\Reports\ReportFollowUpService;
 use App\Services\Reports\ReportService;
 use App\Support\Bangladesh;
 use App\Support\TrustDisplay;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -43,6 +48,7 @@ class ReportController extends Controller
 
         $reports = (clone $baseQuery)
             ->with('institution')
+            ->withMax('followUps', 'submitted_at')
             ->filter($filters)
             ->latest('updated_at')
             ->latest('id')
@@ -212,6 +218,57 @@ class ReportController extends Controller
                 ->route('reports.show', $report)
                 ->with('error', $exception->getMessage());
         }
+    }
+
+    public function tracking(Request $request, Report $report, CaseTrackingService $tracking): JsonResponse
+    {
+        Gate::authorize('viewCase', $report);
+
+        return response()->json(['data' => $tracking->project($report, $request->user())])
+            ->header('Cache-Control', 'private, no-store');
+    }
+
+    public function casePage(Request $request, Report $report, CaseTrackingService $tracking): Response
+    {
+        Gate::authorize('viewCase', $report);
+
+        return response()->view('reports.case', [
+            'report' => $report,
+            'case' => $tracking->project($report, $request->user()),
+            'reviewExplanation' => $report->statusHistories()->where('to_status', $report->status->value)
+                ->latest('id')->value('note'),
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function storeFollowUp(StoreReportFollowUpRequest $request, Report $report, ReportFollowUpService $followUps): JsonResponse|RedirectResponse
+    {
+        try {
+            $result = $followUps->submit($report, $request->user(), $request->validated());
+        } catch (ReportStateException $exception) {
+            if (! $request->expectsJson()) {
+                return redirect()->route('reports.case', $report)->withInput()
+                    ->with('error', $exception->getMessage());
+            }
+
+            return response()->json(['message' => $exception->getMessage()], $exception->statusCode)
+                ->header('Cache-Control', 'private, no-store');
+        }
+        $followUp = $result['follow_up'];
+
+        if (! $request->expectsJson()) {
+            return redirect()->route('reports.case', $report)
+                ->with('status', __('cases.client.follow_up_saved'));
+        }
+
+        return response()->json(['data' => [
+            'reference' => $report->reference,
+            'created' => $result['created'],
+            'follow_up' => [
+                'uuid' => $followUp->uuid,
+                'content' => $followUp->content,
+                'submitted_at' => $followUp->submitted_at->toISOString(),
+            ],
+        ]], $result['created'] ? 201 : 200)->header('Cache-Control', 'private, no-store');
     }
 
     /**

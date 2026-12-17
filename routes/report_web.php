@@ -60,6 +60,13 @@ Route::prefix('reports')
             ->whereUuid('report')
             ->name('edit');
 
+        Route::get('/{report}/tracking', [ReportController::class, 'tracking'])
+            ->whereUuid('report')->name('tracking');
+        Route::get('/{report}/case', [ReportController::class, 'casePage'])
+            ->whereUuid('report')->name('case');
+        Route::post('/{report}/follow-ups', [ReportController::class, 'storeFollowUp'])
+            ->whereUuid('report')->middleware('throttle:20,1')->name('follow-ups.store');
+
         Route::patch('/{report}', [ReportController::class, 'update'])
             ->whereUuid('report')
             ->name('update');
