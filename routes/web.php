@@ -214,3 +214,9 @@ require __DIR__.'/verification_web.php';
 
 // Fraud and Spam Moderation (Module 2, Feature 4, Member-4).
 require __DIR__.'/moderation_web.php';
+
+// Multi-Admin Verification, Organization Assignment and Brevo Email.
+require __DIR__.'/multi_admin_web.php';
+
+// Impact Stories and Documented Outcomes.
+require __DIR__.'/impact_stories_web.php';

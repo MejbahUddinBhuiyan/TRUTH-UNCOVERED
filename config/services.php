@@ -35,6 +35,19 @@ return [
         'key' => env('RESEND_KEY'),
     ],
 
+    // Brevo transactional email (Multi-Admin Verification notifications).
+    // The key is read only from the environment and is never rendered or logged.
+    'brevo' => [
+        'enabled' => (bool) env('BREVO_ENABLED', false),
+        'key' => env('BREVO_API_KEY'),
+        'sender_email' => env('BREVO_SENDER_EMAIL'),
+        'sender_name' => env('BREVO_SENDER_NAME', 'Truth Uncovered'),
+        'endpoint' => env('BREVO_API_URL', 'https://api.brevo.com/v3/smtp/email'),
+        'timeout' => (int) env('BREVO_TIMEOUT', 15),
+        'connect_timeout' => (int) env('BREVO_CONNECT_TIMEOUT', 5),
+        'queue' => env('BREVO_QUEUE', 'default'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

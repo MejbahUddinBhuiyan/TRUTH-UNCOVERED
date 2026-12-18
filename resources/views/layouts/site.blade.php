@@ -13,8 +13,11 @@
 
     <meta
         name="description"
-        content="Truth Uncovered — a privacy-focused civic reporting platform for Bangladesh."
+        content="@yield('meta_description', 'Truth Uncovered — a privacy-focused civic reporting platform for Bangladesh.')"
     >
+
+    {{-- Page-specific metadata (e.g. canonical / Open Graph for published Impact Stories). --}}
+    @stack('meta')
 
     <!-- Progressive Web App metadata -->
 
@@ -173,6 +176,14 @@
                 </a>
 
                 <a
+                    href="{{ route('impact-stories.index') }}"
+                    class="hover:text-[#07655d]"
+                    @if(request()->routeIs('impact-stories.*')) aria-current="page" @endif
+                >
+                    {{ __('impact.nav_public') }}
+                </a>
+
+                <a
                     href="{{ route('trust.dashboard') }}"
                     class="hover:text-[#07655d]"
                 >
@@ -323,6 +334,10 @@
 
                     <a href="{{ route('analytics.index') }}" @if(request()->routeIs('analytics.index')) aria-current="page" @endif>
                         {{ __('analytics.nav') }}
+                    </a>
+
+                    <a href="{{ route('impact-stories.index') }}" @if(request()->routeIs('impact-stories.*')) aria-current="page" @endif>
+                        {{ __('impact.nav_public') }}
                     </a>
 
                     <a href="{{ route('trust.dashboard') }}">
@@ -478,5 +493,7 @@
 
     @include('partials.toast-flash')
     @include('cases._messages')
+    {{-- Page-specific scripts (e.g. Impact Story sharing). --}}
+    @stack('scripts')
 </body>
 </html>

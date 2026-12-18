@@ -62,6 +62,11 @@ async function verificationDecision(admin, uuid, status, explanation) {
     const form = admin.locator('form[data-admin-action]').filter({ has: admin.locator('select[name=status]') });
     await form.locator('select[name=status]').selectOption(status);
     await form.locator('textarea[name=note]').fill(explanation);
+    const confirmation = form.locator('[data-confirm-decision]');
+    await expect(confirmation).toBeVisible();
+    await expect(confirmation).not.toBeChecked();
+    await confirmation.check();
+    await expect(confirmation).toBeChecked();
     const submitted = admin.waitForResponse((response) => new URL(response.url()).pathname === `/admin/reports/${uuid}/status`
         && response.request().method() === 'POST');
     await form.locator('button[type=submit]').click();

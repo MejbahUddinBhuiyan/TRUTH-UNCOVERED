@@ -156,6 +156,9 @@
                     </select>
                 </div>
 
+                {{-- Extended filters (Multi-Admin Verification) --}}
+                @include('admin.reports.partials._queue_filters')
+
                 {{-- Sorting --}}
                 <div>
                     <label for="sort"
@@ -207,6 +210,9 @@
 
         </form>
     </section>
+
+    {{-- Selected filter indicators (Multi-Admin Verification) --}}
+    @include('admin.reports.partials._active_filters')
 
     {{-- Report results --}}
     <section class="overflow-hidden rounded-2xl border border-slate-200
@@ -298,6 +304,8 @@
                                 {{-- Report title --}}
                                 <td class="max-w-xs break-words px-4 py-4 font-medium">
                                     {{ $report->title }}
+                            @include('admin.reports.partials._queue_badges')
+                                    @include('admin.reports.partials._queue_badges')
                                 </td>
 
                                 {{-- Category --}}

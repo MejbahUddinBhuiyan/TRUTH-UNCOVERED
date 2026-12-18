@@ -72,6 +72,9 @@
             @endif
         </section>
 
+        {{-- Multi-Admin Verification: evidence requests and organization assignment --}}
+        @include('reports.partials._case_workflow')
+
         <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8" aria-labelledby="case-progress-heading">
             <h2 id="case-progress-heading" class="text-2xl font-extrabold text-[#102f3a]">{{ __('cases.ui.progress_heading') }}</h2>
             <p class="mt-3 max-w-3xl leading-7 text-slate-600">{{ __('cases.ui.progress_help') }}</p>
