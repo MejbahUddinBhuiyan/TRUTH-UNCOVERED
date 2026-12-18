@@ -164,6 +164,10 @@
                     {{ __('ui.public_reports') }}
                 </a>
 
+                <a href="{{ route('analytics.index') }}" class="hover:text-[#07655d]" @if(request()->routeIs('analytics.index')) aria-current="page" @endif>
+                    {{ __('analytics.nav') }}
+                </a>
+
                 <a
                     href="{{ route('trust.dashboard') }}"
                     class="hover:text-[#07655d]"
@@ -311,6 +315,10 @@
 
                     <a href="{{ route('public-reports.index') }}">
                         {{ __('ui.public_reports') }}
+                    </a>
+
+                    <a href="{{ route('analytics.index') }}" @if(request()->routeIs('analytics.index')) aria-current="page" @endif>
+                        {{ __('analytics.nav') }}
                     </a>
 
                     <a href="{{ route('trust.dashboard') }}">

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\IdentityDisplayMode;
 use App\Enums\ReportCategory;
+use App\Rules\BribeAmount;
 use App\Support\Bangladesh;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
@@ -13,7 +14,7 @@ use Illuminate\Validation\Rule;
 
 class OfflineWorkspaceRequest extends FormRequest
 {
-    public const FIELDS = ['title', 'description', 'category', 'incident_date', 'incident_time', 'division', 'district', 'upazila_or_location', 'institution_id', 'institution_name', 'identity_preference'];
+    public const FIELDS = ['title', 'description', 'category', 'incident_date', 'incident_time', 'division', 'district', 'upazila_or_location', 'institution_id', 'institution_name', 'identity_preference', 'bribe_amount'];
 
     public const FILE_LIMITS = ['image/jpeg' => 10485760, 'image/png' => 10485760, 'image/webp' => 10485760, 'application/pdf' => 20971520, 'video/mp4' => 33554432, 'video/webm' => 33554432, 'video/quicktime' => 33554432];
 
@@ -24,10 +25,10 @@ class OfflineWorkspaceRequest extends FormRequest
 
     public function rules(): array
     {
-        return self::rulesFor($this->route()->defaults['offline_action']);
+        return self::rulesFor($this->route()->defaults['offline_action'], $this->input('payload.category'));
     }
 
-    public static function rulesFor(string $action): array
+    public static function rulesFor(string $action, mixed $category = null): array
     {
         $rules = [
             'owner' => ['required', 'string', 'regex:/^[1-9][0-9]{0,19}$/'],
@@ -58,6 +59,7 @@ class OfflineWorkspaceRequest extends FormRequest
             'payload.title' => ['nullable', 'string', 'max:200'],
             'payload.description' => ['nullable', 'string', 'max:10000'],
             'payload.category' => ['nullable', 'string', Rule::in(ReportCategory::values())],
+            'payload.bribe_amount' => ['nullable', new BribeAmount($category)],
             'payload.incident_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'payload.incident_time' => ['nullable', 'date_format:H:i'],
             'payload.division' => ['nullable', 'string', Rule::in(Bangladesh::divisions())],

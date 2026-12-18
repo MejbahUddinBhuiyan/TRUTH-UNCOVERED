@@ -3,7 +3,7 @@ const DATABASE = 'truth-uncovered-simple-offline';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const FIELDS = ['title', 'description', 'category', 'incident_date', 'incident_time', 'division', 'district', 'upazila_or_location', 'institution_id', 'institution_name', 'identity_preference'];
+const FIELDS = ['title', 'description', 'category', 'bribe_amount', 'incident_date', 'incident_time', 'division', 'district', 'upazila_or_location', 'institution_id', 'institution_name', 'identity_preference'];
 const MiB = 1024 * 1024;
 const STORAGE_TIMEOUT = 8000;
 const ACCOUNT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -256,6 +256,7 @@ function validate(payload, files) {
     if (!payload || !Array.isArray(files) || files.length > 20) throw failure('INVALID_PAYLOAD');
     let total = 0;
     for (const [key, value] of Object.entries(payload)) {
+        if (key === 'bribe_amount' && value === null) continue;
         if (!FIELDS.includes(key) || typeof value !== 'string' || value.length > 10_000) throw failure('INVALID_PAYLOAD');
     }
     for (const file of files) {
@@ -264,7 +265,7 @@ function validate(payload, files) {
         total += file.size;
     }
     if (total > 32 * MiB) throw failure('ATTACHMENT_LIMIT');
-    if (!files.length && !Object.entries(payload).some(([field, value]) => !['identity_preference', 'incident_time'].includes(field) && value.trim())) throw failure('EMPTY_DRAFT');
+    if (!files.length && !Object.entries(payload).some(([field, value]) => !['identity_preference', 'incident_time'].includes(field) && typeof value === 'string' && value.trim())) throw failure('EMPTY_DRAFT');
 }
 
 function handle(meta, initialKey, email, provisionalSecret = null) {

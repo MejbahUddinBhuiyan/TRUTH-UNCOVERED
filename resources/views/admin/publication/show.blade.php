@@ -1,4 +1,6 @@
 @extends('layouts.admin')
+@use('App\Rules\BribeAmount')
+@use('Illuminate\Support\Facades\Validator')
 
 @section('title', __('admin.publication.detail_title').' — Truth Uncovered')
 
@@ -64,6 +66,21 @@
     $hasPrivacy = (bool) $review->privacy_cleared && $review->privacy_cleared_at !== null;
     $hasApproval = $review->approval_status === 'approved'
         && $review->reviewed_at !== null && $review->revoked_at === null;
+    $rawAmount = $report->getRawOriginal('bribe_amount');
+    $amountValid = Validator::make(['bribe_amount' => is_float($rawAmount) ? (string) $rawAmount : $rawAmount], [
+        'bribe_amount' => ['required', new BribeAmount($report->category?->value)],
+    ])->passes();
+    $hasMonetaryGrant = $review->monetary_authorized_at !== null;
+    $canAuthorizeMonetary = $eligible && $state === 'published' && $hasDraft && $hasAuthorization
+        && $hasPrivacy && $hasApproval && $amountValid
+        && $review->category === $report->category?->value
+        && $report->publicSummary?->category === $report->category?->value;
+    foreach (['authorized', 'privacy_cleared', 'reviewed'] as $provenance) {
+        $recordedAt = $review->getAttribute($provenance.'_at');
+        if ($review->getAttribute($provenance.'_by') === null || $recordedAt === null || $recordedAt->isFuture()) {
+            $canAuthorizeMonetary = false;
+        }
+    }
 
     $availableActions = [];
     if ($eligible) {
@@ -307,6 +324,47 @@
             </label>
             <button type="submit" @disabled(count($availableActions) === 0) class="rounded-xl bg-[#07655d] px-5 py-3 text-sm font-bold text-white hover:bg-[#054f49] disabled:opacity-50">{{ __('admin.publication.submit') }}</button>
         </form>
+    </section>
+
+    <section id="monetary-publication" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm" aria-labelledby="monetary-publication-heading">
+        <h2 id="monetary-publication-heading" class="text-xl font-extrabold">{{ __('admin.publication.monetary.heading') }}</h2>
+        <p class="mt-2 text-sm leading-7 text-slate-600">{{ __('admin.publication.monetary.help') }}</p>
+        <dl class="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+            <div><dt class="font-semibold text-slate-600">{{ __('admin.publication.monetary.amount') }}</dt><dd class="mt-1 font-bold">{{ $amountValid ? $report->bribe_amount.' BDT' : __('admin.publication.monetary.no_amount') }}</dd></div>
+            <div><dt class="font-semibold text-slate-600">{{ __('admin.publication.monetary.status') }}</dt><dd class="mt-1 font-bold">{{ __($hasMonetaryGrant ? 'admin.publication.monetary.recorded' : 'admin.publication.monetary.not_recorded') }}</dd></div>
+        </dl>
+        @if ($canAuthorizeMonetary)
+            <form id="authorize-monetary-form" data-admin-action method="POST" action="{{ route('admin.publication.update', $report) }}" class="mt-5 space-y-4">
+                @csrf
+                <input type="hidden" name="action" value="authorize_monetary">
+                <input type="hidden" name="version" value="{{ (int) $review->version }}">
+                <div>
+                    <label for="monetary-authorization-basis" class="mb-2 block text-sm font-semibold">{{ __('admin.publication.monetary.basis') }}</label>
+                    <textarea id="monetary-authorization-basis" name="monetary_authorization_basis" rows="3" minlength="10" maxlength="2000" required class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">{{ $safeOld('action') === 'authorize_monetary' ? $safeOld('monetary_authorization_basis') : '' }}</textarea>
+                </div>
+                <div>
+                    <label for="monetary-authorization-reason" class="mb-2 block text-sm font-semibold">{{ __('admin.publication.reason') }}</label>
+                    <textarea id="monetary-authorization-reason" name="reason" rows="2" minlength="10" maxlength="2000" required class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">{{ $safeOld('action') === 'authorize_monetary' ? $safeOld('reason') : '' }}</textarea>
+                </div>
+                <label class="flex items-start gap-3 text-sm leading-7"><input type="checkbox" name="confirmation" value="1" required class="mt-1 h-4 w-4 shrink-0 accent-[#07655d]">{{ __('admin.publication.monetary.confirm') }}</label>
+                <button type="submit" class="rounded-xl bg-[#07655d] px-5 py-3 text-sm font-bold text-white hover:bg-[#054f49]">{{ __('admin.publication.monetary.authorize') }}</button>
+            </form>
+        @else
+            <p class="mt-4 text-sm leading-7 text-slate-600">{{ __('admin.publication.monetary.requirements') }}</p>
+        @endif
+        @if ($hasMonetaryGrant)
+            <form id="revoke-monetary-form" data-admin-action method="POST" action="{{ route('admin.publication.update', $report) }}" class="mt-5 space-y-4 border-t border-slate-200 pt-5">
+                @csrf
+                <input type="hidden" name="action" value="revoke_monetary">
+                <input type="hidden" name="version" value="{{ (int) $review->version }}">
+                <div>
+                    <label for="monetary-revocation-reason" class="mb-2 block text-sm font-semibold">{{ __('admin.publication.reason') }}</label>
+                    <textarea id="monetary-revocation-reason" name="reason" rows="2" minlength="10" maxlength="2000" required class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">{{ $safeOld('action') === 'revoke_monetary' ? $safeOld('reason') : '' }}</textarea>
+                </div>
+                <label class="flex items-start gap-3 text-sm leading-7"><input type="checkbox" name="confirmation" value="1" required class="mt-1 h-4 w-4 shrink-0 accent-[#07655d]">{{ __('admin.publication.monetary.confirm_revoke') }}</label>
+                <button type="submit" class="rounded-xl border border-rose-300 px-5 py-3 text-sm font-bold text-rose-800 hover:bg-rose-50">{{ __('admin.publication.monetary.revoke') }}</button>
+            </form>
+        @endif
     </section>
 
     <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">

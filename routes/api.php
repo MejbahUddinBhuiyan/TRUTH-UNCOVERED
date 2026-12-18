@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AnalyticsSummaryController;
+use App\Http\Controllers\Api\V1\BribeCalculatorController;
+use App\Http\Controllers\Api\V1\IncidentAnalyticsController;
 use App\Http\Controllers\Api\V1\OfflineDraftController;
 use App\Http\Controllers\Api\V1\PublicCaseController;
 use Illuminate\Support\Facades\DB;
@@ -55,6 +58,15 @@ Route::prefix('v1')
     });
 
 Route::prefix('v1/public')->group(function () {
+    Route::post('/analytics/summary', AnalyticsSummaryController::class)
+        ->middleware('throttle:analytics-summary');
+
+    Route::get('/analytics/bribe-average', BribeCalculatorController::class)
+        ->middleware('throttle:60,1');
+
+    Route::get('/analytics/incidents', IncidentAnalyticsController::class)
+        ->middleware('throttle:60,1');
+
     Route::get(
         '/reports',
         [PublicCaseController::class, 'index']

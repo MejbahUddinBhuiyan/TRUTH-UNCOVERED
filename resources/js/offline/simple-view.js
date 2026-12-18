@@ -7,6 +7,14 @@ const field = (name, control, required = false) => `<label class="so-field" for=
 </label>`;
 const input = (name, attrs = '') => `<input id="offline-${name}" name="${name}" ${attrs}>`;
 
+function refreshAmountField(root, reference, clear = false) {
+    const input = root.querySelector('[name=bribe_amount]');
+    const relevant = (reference?.bribe_amount_categories ?? ['Bribery', 'Extortion'])
+        .includes(root.querySelector('[name=category]').value);
+    root.querySelector('[data-bribe-amount-field]').hidden = !relevant;
+    if (clear && !relevant) input.value = '';
+}
+
 export function clearValidation(root) {
     root.querySelectorAll('[data-error]').forEach((node) => { node.textContent = ''; });
     root.querySelectorAll('[aria-invalid]').forEach((node) => node.removeAttribute('aria-invalid'));
@@ -44,6 +52,10 @@ export function render(root, { locale = 'en', reference } = {}) {
             <div class="so-notice" role="status" aria-live="polite" aria-atomic="true">
                 <strong data-pending-count>${t(locale, 'awaiting_auth')}</strong>
                 <p data-sync-state data-t="checking"></p>
+            </div>
+            <div class="so-notice so-pending" data-update-notice role="status" aria-live="polite" hidden>
+                <p data-t="update_notice"></p>
+                <button class="so-button so-secondary" type="button" data-update data-t="reload_update" hidden></button>
             </div>
             <p class="so-notice" data-recovery-notice role="status" aria-live="polite" hidden></p>
             <div class="so-notice so-enrollment">
@@ -108,6 +120,10 @@ export function render(root, { locale = 'en', reference } = {}) {
                             <section id="offline-details" class="so-stack so-form-section">
                                 <h2 data-t="step_1"></h2>
                                 ${field('category', '<select id="offline-category" name="category" required></select>', true)}
+                                <div data-bribe-amount-field>
+                                    ${field('bribe_amount', input('bribe_amount', 'type="text" inputmode="decimal" maxlength="13" pattern="(?:0|[1-9][0-9]{0,9})(?:[.][0-9]{1,2})?" data-placeholder="bribe_amount_placeholder"'))}
+                                    <p id="offline-bribe-amount-help" class="so-help" data-field="bribe_amount_help"></p>
+                                </div>
                                 ${field('title', input('title', 'type="text" maxlength="200" minlength="5" required data-placeholder="title_placeholder"'), true)}
                                 ${field('description', '<textarea id="offline-description" name="description" rows="6" maxlength="10000" minlength="20" required data-placeholder="description_placeholder"></textarea>', true)}
                                 <p class="so-help" data-field="description_help"></p>
@@ -166,7 +182,6 @@ export function render(root, { locale = 'en', reference } = {}) {
         <div class="so-container so-status-wrap">
             <div data-status class="so-status" role="status" aria-live="polite"></div>
             <button class="so-button so-secondary" type="button" data-retry data-t="retry" hidden></button>
-            <button class="so-button so-secondary" type="button" data-update data-t="reload_update" hidden></button>
         </div>
     `;
     const populateDistricts = (selected = '') => {
@@ -179,11 +194,12 @@ export function render(root, { locale = 'en', reference } = {}) {
         district.value = selected;
     };
     root.querySelector('[name=division]').addEventListener('change', () => populateDistricts());
+    root.querySelector('[name=category]').addEventListener('change', () => refreshAmountField(root, reference, true));
     for (const node of root.querySelectorAll('[data-report-form] [name]')) {
-        if (node.type !== 'hidden') node.setAttribute('aria-describedby', `offline-${node.name}-error`);
+        if (node.type !== 'hidden') node.setAttribute('aria-describedby', `offline-${node.name}-error${node.name === 'bribe_amount' ? ' offline-bribe-amount-help' : ''}`);
     }
     renderTranslations(root, { locale, reference });
-    return { populateDistricts, translate: (key) => t(locale, key) };
+    return { populateDistricts, refreshAmountField: () => refreshAmountField(root, reference), translate: (key) => t(locale, key) };
 }
 
 /** Update copy in place; never put citizen content into HTML. */
@@ -217,4 +233,5 @@ export function renderTranslations(root, { locale = 'en', reference } = {}) {
     district.replaceChildren(new Option(labels.fields?.district_placeholder ?? '', ''),
         ...(reference?.divisions?.[division] ?? []).map((value) => new Option(labels.district_names?.[value] ?? value, value)));
     district.value = selected;
+    refreshAmountField(root, reference);
 }

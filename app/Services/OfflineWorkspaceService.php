@@ -9,6 +9,7 @@ use App\Models\EvidenceItem;
 use App\Models\OfflineDraft;
 use App\Models\Report;
 use App\Models\User;
+use App\Rules\BribeAmount;
 use App\Services\Evidence\EvidenceVaultService;
 use App\Services\Reports\ReportService;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -39,6 +40,15 @@ class OfflineWorkspaceService
                 // Serialize first creation as well as updates for this citizen.
                 User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
                 $draft = $user->offlineDrafts()->where('client_uuid', $uuid)->lockForUpdate()->first();
+                // Older clients omit this optional field. Preserve an acknowledged
+                // amount (including a committed online POST whose reply was lost).
+                if (! array_key_exists('bribe_amount', $data['payload'])
+                    && in_array($payload['category'], BribeAmount::CATEGORIES, true)) {
+                    $existingAmount = $draft
+                        ? $this->canonicalPayload($draft->payload)['bribe_amount']
+                        : Report::query()->where('user_id', $user->id)->where('client_draft_uuid', $uuid)->first()?->bribe_amount;
+                    $payload['bribe_amount'] = $existingAmount;
+                }
                 if ($draft) {
                     $same = $this->canonicalPayload($draft->payload) === $payload
                         && $this->manifestFields($draft->sync_manifest ?? []) === $this->manifestFields($manifest);
@@ -280,7 +290,7 @@ class OfflineWorkspaceService
 
     private function validate(string $action, array $input): array
     {
-        $validator = Validator::make($input, OfflineWorkspaceRequest::rulesFor($action), OfflineWorkspaceRequest::validationMessages());
+        $validator = Validator::make($input, OfflineWorkspaceRequest::rulesFor($action, Arr::get($input, 'payload.category')), OfflineWorkspaceRequest::validationMessages());
         OfflineWorkspaceRequest::additionalValidation($validator, $input, $action);
 
         return $validator->validate();
@@ -380,6 +390,12 @@ class OfflineWorkspaceService
         }
         $result['institution_id'] = $result['institution_id'] === null ? null : (int) $result['institution_id'];
         $result['identity_preference'] ??= 'anonymous';
+        if ($result['bribe_amount'] !== null) {
+            // Equivalent validated decimal spellings must compare identically on
+            // retry, without ever passing monetary values through floating point.
+            [$whole, $fraction] = array_pad(explode('.', (string) $result['bribe_amount'], 2), 2, '');
+            $result['bribe_amount'] = $whole.'.'.str_pad($fraction, 2, '0');
+        }
 
         return $result;
     }
@@ -389,6 +405,7 @@ class OfflineWorkspaceService
         return $this->canonicalPayload([
             ...Arr::only($report->getAttributes(), OfflineWorkspaceRequest::FIELDS),
             'category' => $report->category?->value,
+            'bribe_amount' => $report->bribe_amount,
             'identity_preference' => $report->identity_preference?->value,
             'incident_date' => $report->incident_date?->format('Y-m-d'),
         ]);
@@ -396,7 +413,14 @@ class OfflineWorkspaceService
 
     private function fingerprint(Report $report): string
     {
-        return hash('sha256', json_encode($this->payloadFromReport($report), JSON_THROW_ON_ERROR));
+        $payload = $this->payloadFromReport($report);
+        // Legacy fingerprints predate this field; unknown money must not cause
+        // every previously synchronized report to appear modified.
+        if ($payload['bribe_amount'] === null) {
+            unset($payload['bribe_amount']);
+        }
+
+        return hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
     }
 
     private function canonicalManifest(array $attachments): array

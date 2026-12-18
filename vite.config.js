@@ -45,8 +45,10 @@ function offlineAssets() {
                 [
                     '-r',
                     `
+                    require 'vendor/autoload.php';
                     $result = [
                         'divisions' => (require 'config/bangladesh.php')['divisions'],
+                        'bribe_amount_categories' => App\\Rules\\BribeAmount::CATEGORIES,
                         'labels' => [],
                     ];
 

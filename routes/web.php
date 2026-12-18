@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::view('/', 'home')->name('home');
+Route::view('/analytics', 'analytics.index')->name('analytics.index');
 
 /*
 |--------------------------------------------------------------------------

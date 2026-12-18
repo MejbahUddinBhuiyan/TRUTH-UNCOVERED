@@ -35,7 +35,10 @@ class PublicationReviewRequest extends FormRequest
         if ($this->input('action') === 'authorize') {
             $rules['authorization_basis'] = ['required', 'string', 'min:10', 'max:2000'];
         }
-        if (in_array($this->input('action'), ['publish', 'revoke'], true)) {
+        if ($this->input('action') === 'authorize_monetary') {
+            $rules['monetary_authorization_basis'] = ['required', 'string', 'min:10', 'max:2000'];
+        }
+        if (in_array($this->input('action'), ['publish', 'revoke', 'authorize_monetary', 'revoke_monetary'], true)) {
             $rules['confirmation'] = ['required', 'accepted'];
         }
 
@@ -49,6 +52,7 @@ class PublicationReviewRequest extends FormRequest
             'version.*' => __('admin.publication.validation.stale'),
             'reason.*' => __('admin.publication.validation.reason'),
             'authorization_basis.*' => __('admin.publication.validation.authorization'),
+            'monetary_authorization_basis.*' => __('admin.publication.validation.monetary_authorization'),
             'confirmation.*' => __('admin.publication.validation.confirmation'),
         ];
         foreach (array_keys(AdminPublicationService::publicFieldRules()) as $field) {

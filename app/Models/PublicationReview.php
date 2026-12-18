@@ -10,6 +10,11 @@ class PublicationReview extends Model
 {
     protected $guarded = ['*'];
 
+    protected $hidden = [
+        'aggregate_bribe_amount', 'monetary_authorization_basis',
+        'monetary_authorized_by', 'monetary_authorized_at',
+    ];
+
     protected $attributes = [
         'approval_status' => 'pending',
         'publication_requested' => false,
@@ -21,6 +26,8 @@ class PublicationReview extends Model
     {
         return [
             'incident_date' => 'date',
+            'aggregate_bribe_amount' => 'decimal:2',
+            'monetary_authorized_at' => 'datetime',
             'publication_requested' => 'boolean',
             'privacy_cleared' => 'boolean',
             'authorized_at' => 'datetime',

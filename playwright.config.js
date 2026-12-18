@@ -34,7 +34,12 @@ export default defineConfig({
     },
     projects: browsers.map(([name, executablePath]) => ({
         name,
-        use: { browserName: 'chromium', launchOptions: { executablePath } },
+        use: { browserName: 'chromium', launchOptions: {
+            executablePath,
+            // Fail closed for nonlocal traffic, including service-worker requests
+            // that page routing cannot intercept. Only fixture origins bypass it.
+            proxy: { server: 'http://127.0.0.1:9', bypass: '127.0.0.1,localhost' },
+        } },
     })),
     webServer: [
         { command: 'node scripts/offline-browser-server.mjs', url: 'http://127.0.0.1:1377/__e2e/ready', reuseExistingServer: false, timeout: 120_000 },

@@ -228,8 +228,9 @@ async function restoreSuspended(current) {
         }
     }
     if (epoch !== generation || suspendedInputs.get(key) !== snapshot) return;
-    for (const [name, value] of Object.entries(snapshot.payload)) if (form.elements.namedItem(name)) form.elements.namedItem(name).value = value;
+    for (const [name, value] of Object.entries(snapshot.payload)) if (form.elements.namedItem(name)) form.elements.namedItem(name).value = value ?? '';
     view.populateDistricts(snapshot.payload.district || '');
+    view.refreshAmountField();
     files = snapshot.files;
     find('[data-file-list]').textContent = files.map((file) => file.name).join(', ') || t(locale, 'no_files');
     dirty = true;
@@ -505,6 +506,7 @@ function resetForm() {
     if (form) {
         form.elements.identity_preference.value = 'anonymous';
         view.populateDistricts();
+        view.refreshAmountField();
         clearValidation(form);
         form.querySelectorAll('input,select,textarea').forEach((node) => { node.disabled = false; });
         find('[data-file-list]').textContent = t(locale, 'no_files');
@@ -579,8 +581,9 @@ async function openDraft(workspace, id) {
         resetForm(); active = workspace; selected = record;
         if (!record.queued) record = selected = await workspace.beginEdit(record.id, record.revision);
         const form = find('[data-report-form]');
-        for (const [name, value] of Object.entries(record.payload)) if (form.elements.namedItem(name)) form.elements.namedItem(name).value = value;
+        for (const [name, value] of Object.entries(record.payload)) if (form.elements.namedItem(name)) form.elements.namedItem(name).value = value ?? '';
         view.populateDistricts(record.payload.district || '');
+        view.refreshAmountField();
         files = restored;
         find('[data-file-list]').textContent = files.map((file) => file.name).join(', ') || t(locale, 'no_files');
         if (record.queued) {
@@ -788,6 +791,7 @@ async function start() {
         updatePending ||= detail;
         updateRequired ||= required;
         engine?.stop();
+        if (find('[data-update-notice]')) find('[data-update-notice]').hidden = false;
         if (find('[data-update]')) find('[data-update]').hidden = false;
         status('update_notice');
     }

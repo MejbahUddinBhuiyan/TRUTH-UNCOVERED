@@ -1,4 +1,6 @@
 @extends('layouts.site')
+@use('App\Enums\CaseStage')
+@use('App\Enums\ReportStatus')
 @use('App\Support\TrustDisplay')
 
 @section('title', __('report_making.page_title_show', [
@@ -6,6 +8,12 @@
 ]))
 
 @section('content')
+@php
+    $canTrackCase = auth()->user()->can('viewCase', $report)
+        && $report->submitted_at && filled($report->reference);
+    $isCaseClosed = in_array($report->status, [ReportStatus::Closed, ReportStatus::Rejected], true)
+        || $report->effectiveCaseStage() === CaseStage::Closed;
+@endphp
 <div data-case-report-page data-case-login-url="{{ route('login') }}">
 
 <section class="bg-gradient-to-br from-[#f1f8f4] to-[#e3f0e9] py-14">
@@ -37,7 +45,7 @@
                 {{ $report->reference ?? __('report_making.list.not_submitted_ref') }}
             </span>
         </p>
-        @if ($report->isSubmitted() && $report->submitted_at && filled($report->reference))
+        @if ($canTrackCase)
             <a href="{{ route('reports.case', $report) }}" class="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#07655d] px-5 py-3 text-base font-bold text-white hover:bg-[#054f49]" data-track-case>
                 @include('cases._icon', ['icon' => 'case_stage_changed'])
                 {{ __('cases.ui.track_case') }}
@@ -76,6 +84,9 @@
                     <p class="mt-2">{{ __('report_making.details.private_notice') }}</p>
                     @if (! $report->isEditable())
                         <p class="mt-2 font-medium">{{ __('report_making.details.locked_notice') }}</p>
+                    @endif
+                    @if ($canTrackCase)
+                        <p class="mt-2">{{ __($isCaseClosed ? 'report_making.details.track_case_history' : 'report_making.details.track_case_notice') }}</p>
                     @endif
                 </div>
             </article>
@@ -185,9 +196,6 @@
                     @endif
                 </dl>
 
-                <div class="mt-6 border-t border-slate-200 pt-4 text-xs leading-5 text-slate-500">
-                    {{ __('report_making.details.evidence_notice', ['uuid' => $report->uuid]) }}
-                </div>
             </div>
 
             {{-- Encrypted Evidence Vault (Member-2) --}}

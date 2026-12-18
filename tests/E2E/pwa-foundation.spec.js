@@ -22,6 +22,9 @@ test('service worker installs only approved public assets and preserves unrelate
     await page.goto('/offline.html');
     await page.evaluate(async () => {
         await (await caches.open('truth-uncovered-shell-v6')).put('/fictional-old-shell', new Response('Old fictional shell'));
+        await (await caches.open('truth-uncovered-shell-v13')).put('/build/offline/reference.json', new Response(JSON.stringify({
+            labels: { en: { fields: { bribe_amount_help: 'This amount remains private and is not used in public statistics.' } } },
+        })));
         await (await caches.open('fictional-unrelated-cache')).put('/fictional-preservation', new Response('Preserve'));
         localStorage.setItem('fictional-preservation-proof', 'preserved');
     });
@@ -29,15 +32,22 @@ test('service worker installs only approved public assets and preserves unrelate
     const state = await page.evaluate(async () => {
         const names = await caches.keys();
         const shells = names.filter((name) => name.startsWith('truth-uncovered-shell-'));
-        return { names, shells,
+        const reference = shells.length === 1 ? await (await (await caches.open(shells[0])).match('/build/offline/reference.json')).json() : null;
+        return { names, shells, reference,
             assets: shells.length === 1 ? (await (await caches.open(shells[0])).keys()).map((request) => new URL(request.url).pathname).sort() : [],
             proof: localStorage.getItem('fictional-preservation-proof') };
     });
     expect(state.shells).toHaveLength(1);
+    expect(state.shells).toEqual(['truth-uncovered-shell-v14']);
     expect(state.assets).toEqual(approved);
     expect(state.names).not.toContain('truth-uncovered-shell-v6');
+    expect(state.names).not.toContain('truth-uncovered-shell-v13');
     expect(state.names).toContain('fictional-unrelated-cache');
     expect(state.proof).toBe('preserved');
+    expect(state.reference.labels.en.fields.bribe_amount_help).toContain('Your individual amount will never be displayed publicly. It may be included in aggregate statistics only after separate authorization and privacy checks.');
+    expect(state.reference.labels.bn.fields.bribe_amount_help).toContain('আপনার দেওয়া টাকার পরিমাণ আলাদাভাবে কখনো প্রকাশ করা হবে না। পৃথক অনুমোদন ও গোপনীয়তা যাচাইয়ের পর এটি সামগ্রিক পরিসংখ্যানে অন্তর্ভুক্ত হতে পারে।');
+    expect(state.reference.labels.en.fields.bribe_amount_help).not.toContain('This amount remains private and is not used in public statistics.');
+    expect(state.reference.labels.bn.fields.bribe_amount_help).not.toContain('এই পরিমাণ ব্যক্তিগত থাকবে এবং প্রকাশ্য পরিসংখ্যানে ব্যবহার করা হবে না।');
 
     await page.request.get('/reports/offline-context');
     await page.goto('/login');

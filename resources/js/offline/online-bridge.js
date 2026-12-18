@@ -62,7 +62,7 @@ export function installOnlineBridge({ getEmail, getContext, getGeneration, onSav
             if (action === 'submit' && !await confirmDialog({ title: t(locale, 'submission_title'), message: t(locale, 'submission_confirm'), confirm: t(locale, 'confirm_submit'), cancel: t(locale, 'cancel') })) return;
             if (!isCurrent()) return;
             const data = new FormData(form);
-            const fields = ['title', 'description', 'category', 'incident_date', 'incident_time', 'division', 'district', 'upazila_or_location', 'institution_id', 'institution_name', 'identity_preference'];
+            const fields = ['title', 'description', 'category', 'bribe_amount', 'incident_date', 'incident_time', 'division', 'district', 'upazila_or_location', 'institution_id', 'institution_name', 'identity_preference'];
             // This online form has no provisional-key recovery UI. Keep its
             // original input if durable offline preparation was never authorized.
             workspace = await createWorkspace(intendedEmail, current.reachable && current.role === 'citizen' ? current : null, { requireBound: true });

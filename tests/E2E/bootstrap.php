@@ -3,6 +3,7 @@
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Vite;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 
@@ -16,6 +17,9 @@ if ($runtime === false || $testing === false || ! str_starts_with($runtime, $tes
 $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
 $app->useStoragePath($runtime.'/storage');
 $app->make(Kernel::class)->bootstrap();
+// Browser fixtures must never contact an external provider, even if the local
+// application has real server-side credentials configured.
+Http::preventStrayRequests();
 config([
     'database.default' => 'sqlite',
     'database.connections.sqlite.url' => null,

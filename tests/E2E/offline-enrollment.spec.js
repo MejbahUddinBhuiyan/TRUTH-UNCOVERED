@@ -214,7 +214,7 @@ test('enrollment after ordinary login survives logout and actual persistent brow
     // Keep the profile path short for Windows CacheStorage nested file names.
     const profile = path.join(process.env.TU_E2E_RUNTIME, 'p', `${info.project.name[0]}${randomBytes(3).toString('hex')}`);
     mkdirSync(profile, { recursive: true });
-    const options = { headless: true, executablePath: info.project.use.launchOptions.executablePath, baseURL, viewport: { width: 1280, height: 900 } };
+    const options = { ...info.project.use.launchOptions, headless: true, baseURL, viewport: { width: 1280, height: 900 } };
     let context = await chromium.launchPersistentContext(profile, options);
     let page = context.pages()[0] || await context.newPage();
     let attach = diagnostics(page, info);

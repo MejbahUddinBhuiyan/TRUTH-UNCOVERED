@@ -1,4 +1,5 @@
 @use('App\Support\TrustDisplay')
+@use('App\Rules\BribeAmount')
 
 @php
     $isEdit = isset($report) && $report->exists;
@@ -8,9 +9,13 @@
     $selectedInstitutionId = (string) old('institution_id', $report->institution_id ?? '');
     $selectedIdentity = old('identity_preference', $report->identity_preference?->value ?? 'anonymous');
     $clientDraftUuid = old('client_draft_uuid', (string) \Illuminate\Support\Str::uuid());
+    $amountValue = old('bribe_amount', $report->bribe_amount ?? '');
+    $amountValue = is_string($amountValue) || is_int($amountValue) ? $amountValue : '';
 
     $initialStep = 1;
-    if ($errors->hasAny(['incident_date', 'incident_time', 'division', 'district', 'upazila_or_location', 'institution_id', 'institution_name'])) {
+    if ($errors->has('bribe_amount')) {
+        $initialStep = 1;
+    } elseif ($errors->hasAny(['incident_date', 'incident_time', 'division', 'district', 'upazila_or_location', 'institution_id', 'institution_name'])) {
         $initialStep = 2;
     } elseif ($errors->has('identity_preference')) {
         $initialStep = 3;
@@ -88,6 +93,25 @@
                 </select>
                 @error('category')
                     <p class="mt-2 text-xs font-semibold text-rose-700" role="alert">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div data-bribe-amount-field>
+                <label for="bribe_amount" class="mb-2 block text-sm font-bold text-[#102f3a]">
+                    {{ __('report_making.fields.bribe_amount') }}
+                </label>
+                <input
+                    id="bribe_amount" type="text" name="bribe_amount" inputmode="decimal" maxlength="13"
+                    value="{{ $amountValue }}"
+                    placeholder="{{ __('report_making.fields.bribe_amount_placeholder') }}"
+                    aria-describedby="bribe_amount_help bribe_amount_offline @error('bribe_amount') bribe_amount_error @enderror"
+                    @error('bribe_amount') aria-invalid="true" @enderror
+                    class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-[#07655d]"
+                >
+                <p id="bribe_amount_help" class="mt-2 text-xs leading-6 text-slate-600">{{ __('report_making.fields.bribe_amount_help') }}</p>
+                <p id="bribe_amount_offline" class="mt-1 text-xs leading-6 text-amber-800">{{ __('report_making.fields.bribe_amount_offline') }}</p>
+                @error('bribe_amount')
+                    <p id="bribe_amount_error" class="mt-2 text-xs font-semibold text-rose-700" role="alert">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -392,6 +416,22 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    const amountCategories = @json(BribeAmount::CATEGORIES);
+    const categorySelect = document.getElementById('category');
+    const amountField = document.querySelector('[data-bribe-amount-field]');
+    const amountInput = document.getElementById('bribe_amount');
+    function updateAmountField() {
+        const relevant = amountCategories.includes(categorySelect.value);
+        amountField.hidden = !relevant;
+        if (!relevant) {
+            amountInput.value = '';
+            amountInput.setCustomValidity('');
+            amountInput.removeAttribute('aria-invalid');
+        }
+    }
+    categorySelect.addEventListener('change', updateAmountField);
+    updateAmountField();
+
     const divisionMap = @json($divisionMapJson);
     const districtPlaceholder = @json(__('report_making.fields.district_placeholder'));
     const divisionSelect = document.getElementById('division');
@@ -441,6 +481,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const panels = wizard.querySelectorAll('[data-wizard-panel]');
     const prevBtn = document.getElementById('wizard-prev');
     const nextBtn = document.getElementById('wizard-next');
+    amountInput.addEventListener('invalid', () => showStep(1));
 
     function updatePreview() {
         const cat = document.getElementById('category');

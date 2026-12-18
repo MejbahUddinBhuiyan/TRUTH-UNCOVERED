@@ -26,6 +26,7 @@ class Report extends Model
         'institution_name',
         'title',
         'category',
+        'bribe_amount',
         'description',
         'incident_date',
         'incident_time',
@@ -38,10 +39,14 @@ class Report extends Model
         'client_draft_uuid',
     ];
 
+    // Monetary input has no public or aggregate authorization in this part.
+    protected $hidden = ['bribe_amount'];
+
     protected function casts(): array
     {
         return [
             'category' => ReportCategory::class,
+            'bribe_amount' => 'decimal:2',
             'status' => ReportStatus::class,
             'case_stage' => CaseStage::class,
             'case_stage_version' => 'integer',

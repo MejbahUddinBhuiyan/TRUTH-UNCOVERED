@@ -187,6 +187,9 @@ test('temporary recovery failure stays separate from healthy synchronization and
     await expect.poll(async () => (await state(page)).reports.some((report) => report.client_draft_uuid === blocked.reportId)).toBe(true);
     await expect(page.locator('[data-recovery-notice]')).toBeHidden();
     expect(logins).toBe(0);
+    // Recovery and the server commit precede the authenticated response and
+    // exact-revision local acknowledgment. Wait for that cleanup to finish.
+    await expect.poll(async () => (await snapshot(page)).reports.length).toBe(0);
     expect((await snapshot(page)).reports).toHaveLength(0);
 });
 

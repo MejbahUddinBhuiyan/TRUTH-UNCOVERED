@@ -5,6 +5,7 @@ namespace App\Http\Requests\Reports;
 use App\Enums\IdentityDisplayMode;
 use App\Enums\ReportCategory;
 use App\Models\Institution;
+use App\Rules\BribeAmount;
 use App\Support\Bangladesh;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -54,6 +55,9 @@ class UpdateReportDraftRequest extends FormRequest
 
             'title' => ['sometimes', 'nullable', 'string', 'max:200'],
             'category' => ['sometimes', 'nullable', 'string', Rule::in(ReportCategory::values())],
+            'bribe_amount' => ['sometimes', 'nullable', new BribeAmount(
+                $this->input('category', $this->route('report')?->category?->value)
+            )],
             'description' => ['sometimes', 'nullable', 'string', 'max:10000'],
 
             'incident_date' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'before_or_equal:today'],

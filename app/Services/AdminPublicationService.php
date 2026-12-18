@@ -8,6 +8,7 @@ use App\Models\AdminAuditEvent;
 use App\Models\PublicationReview;
 use App\Models\Report;
 use App\Models\User;
+use App\Rules\BribeAmount;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
@@ -20,7 +21,7 @@ class AdminPublicationService
 {
     public const ACTIONS = [
         'save_draft', 'authorize', 'withdraw_authorization', 'clear_privacy',
-        'approve', 'reject', 'publish', 'revoke',
+        'approve', 'reject', 'publish', 'revoke', 'authorize_monetary', 'revoke_monetary',
     ];
 
     public const STATES = ['awaiting', 'approved', 'published', 'rejected', 'revoked'];
@@ -40,6 +41,8 @@ class AdminPublicationService
         'reject' => 'publication.rejected',
         'publish' => 'publication.published',
         'revoke' => 'publication.revoked',
+        'authorize_monetary' => 'publication.monetary_authorized',
+        'revoke_monetary' => 'publication.monetary_revoked',
     ];
 
     public function __construct(private readonly PublicReportPublicationService $publication) {}
@@ -160,7 +163,7 @@ class AdminPublicationService
             'reason.*' => __('admin.publication.validation.reason'),
         ])->validate();
 
-        if (in_array($action, ['publish', 'revoke'], true)) {
+        if (in_array($action, ['publish', 'revoke', 'authorize_monetary', 'revoke_monetary'], true)) {
             Validator::make($data, ['confirmation' => ['required', 'accepted']], [
                 'confirmation.*' => __('admin.publication.validation.confirmation'),
             ])->validate();
@@ -170,7 +173,7 @@ class AdminPublicationService
             // Locking the parent also serializes creation of the one-to-one review.
             $current = Report::query()->whereKey($report->getKey())->lockForUpdate()->firstOrFail();
             abort_if($current->isDraft(), 404);
-            $canOnlyHide = in_array($action, ['revoke', 'withdraw_authorization'], true)
+            $canOnlyHide = in_array($action, ['revoke', 'withdraw_authorization', 'revoke_monetary'], true)
                 && $current->publicationReview()->exists();
             if (! $this->eligible($current) && ! $canOnlyHide) {
                 $this->fail('action', 'ineligible');
@@ -287,8 +290,59 @@ class AdminPublicationService
                         'privacy_cleared' => false, 'privacy_cleared_by' => null, 'privacy_cleared_at' => null,
                     ]);
                     break;
+
+                case 'authorize_monetary':
+                    $this->requireSummary($review);
+                    foreach (['authorized', 'privacy_cleared', 'reviewed'] as $provenance) {
+                        $recordedAt = $review->getAttribute($provenance.'_at');
+                        if ($review->getAttribute($provenance.'_by') === null
+                            || $recordedAt === null || $recordedAt->isFuture()) {
+                            $this->fail('action', 'monetary_publication_required');
+                        }
+                    }
+                    $this->requireAuthorization($review);
+                    $this->requirePrivacy($review);
+                    if ($review->approval_status !== 'approved' || $review->reviewed_at === null || $review->revoked_at !== null
+                        || ! $current->publicSummary()->publiclyVisible()->exists()) {
+                        $this->fail('action', 'monetary_publication_required');
+                    }
+                    if ($current->publicSummary->category !== $current->category?->value
+                        || $review->category !== $current->publicSummary->category) {
+                        $this->fail('action', 'monetary_category');
+                    }
+                    $basis = is_string($data['monetary_authorization_basis'] ?? null)
+                        ? trim($data['monetary_authorization_basis']) : ($data['monetary_authorization_basis'] ?? null);
+                    Validator::make(['monetary_authorization_basis' => $basis], [
+                        'monetary_authorization_basis' => ['required', 'string', 'min:10', 'max:2000'],
+                    ], ['monetary_authorization_basis.*' => __('admin.publication.validation.monetary_authorization')])->validate();
+
+                    $amount = $current->getRawOriginal('bribe_amount');
+                    // SQLite PDO represents DECIMAL values as floats. Inspect its
+                    // decimal text before any Eloquent cast could round bad input.
+                    $amount = is_float($amount) ? (string) $amount : $amount;
+                    Validator::make(['bribe_amount' => $amount], [
+                        'bribe_amount' => ['required', new BribeAmount($current->category?->value)],
+                    ])->validate();
+                    [$whole, $fraction] = array_pad(explode('.', (string) $amount, 2), 2, '');
+                    $review->forceFill([
+                        'aggregate_bribe_amount' => $whole.'.'.str_pad($fraction, 2, '0'),
+                        'monetary_authorization_basis' => $basis,
+                        'monetary_authorized_by' => $administrator->id,
+                        'monetary_authorized_at' => now(),
+                    ]);
+                    break;
+
+                case 'revoke_monetary':
+                    if (! $review->exists) {
+                        $this->fail('action', 'invalid_action');
+                    }
+                    $this->clearMonetaryAuthorization($review);
+                    break;
             }
 
+            if (in_array($action, ['save_draft', 'authorize', 'withdraw_authorization', 'reject', 'revoke'], true)) {
+                $this->clearMonetaryAuthorization($review);
+            }
             $review->forceFill(['version' => $review->version + 1])->save();
 
             if ($action === 'publish') {
@@ -327,6 +381,14 @@ class AdminPublicationService
         } catch (ValidationException) {
             $this->fail('action', 'summary_required');
         }
+    }
+
+    private function clearMonetaryAuthorization(PublicationReview $review): void
+    {
+        $review->forceFill([
+            'aggregate_bribe_amount' => null, 'monetary_authorization_basis' => null,
+            'monetary_authorized_by' => null, 'monetary_authorized_at' => null,
+        ]);
     }
 
     private function requireAuthorization(PublicationReview $review): void
@@ -394,6 +456,7 @@ class AdminPublicationService
             'approval_status' => $review->approval_status,
             'publication_requested' => (bool) $review->publication_requested,
             'privacy_cleared' => (bool) $review->privacy_cleared,
+            'monetary_authorized' => $review->monetary_authorized_at !== null,
             'revoked' => $review->revoked_at !== null,
             'visibility' => $published ? 'published' : 'hidden',
             'version' => $review->version,

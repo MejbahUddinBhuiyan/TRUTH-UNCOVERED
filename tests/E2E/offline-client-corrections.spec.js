@@ -6,8 +6,13 @@ import { resetIsolatedCache } from './reset-isolated-cache.js';
 
 const fixture = () => JSON.parse(readFileSync(path.join(process.env.TU_E2E_RUNTIME, 'fixture.json'), 'utf8'));
 
-test.beforeEach(() => {
+test.beforeEach(async ({ context }) => {
     resetIsolatedCache();
+    await context.route('**/*', (route) => {
+        const origin = new URL(route.request().url()).origin;
+        return ['http://127.0.0.1:1377', 'http://127.0.0.1:5175'].includes(origin)
+            ? route.continue() : route.abort();
+    });
 });
 
 async function login(page, who = 'citizen') {
@@ -174,12 +179,20 @@ test.describe('client corrections', () => {
             window.dispatchEvent(new CustomEvent('truth-uncovered:update-available', { detail: { activate: () => window.__activated++ } }));
         });
         await expect(page.locator('[data-status]')).toContainText('Synchronization is paused');
+        await expect(page.locator('[data-update-notice]')).toBeVisible();
+        await expect(page.locator('[data-update-notice]')).toContainText('An app update is ready');
         expect(await page.evaluate(() => window.__activated)).toBe(0);
         const readiness = await page.evaluate(() => { const detail = {}; dispatchEvent(new CustomEvent('truth-uncovered:update-prepare', { detail })); return detail.ready; });
         expect(readiness).toBe(false);
         await expect(page.locator('[name=title]')).toHaveValue('Fictional update transition input');
         await page.locator('[data-update]').click();
         await expect.poll(() => page.evaluate(() => window.__activated)).toBe(1);
+        // Saving and normal status updates must not hide the waiting update.
+        await expect(page.locator('[data-status]')).toContainText('Draft saved');
+        await expect(page.locator('[data-update-notice]')).toBeVisible();
+        await page.locator('[data-lang=bn]').click();
+        await expect(page.locator('[data-update-notice]')).toContainText('অ্যাপের হালনাগাদ প্রস্তুত');
+        await expect(page.locator('[data-update]')).toBeVisible();
         await page.evaluate(() => dispatchEvent(new CustomEvent('truth-uncovered:update-required')));
         await expect(page.locator('[data-update]')).toBeVisible();
     });

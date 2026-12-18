@@ -23,6 +23,7 @@ class AdminAuditLogQuery
         'publication.draft_saved', 'publication.authorized', 'publication.authorization_withdrawn',
         'publication.privacy_cleared', 'publication.approved', 'publication.rejected',
         'publication.published', 'publication.revoked', 'publication.hidden',
+        'publication.monetary_authorized', 'publication.monetary_revoked',
         // Anonymous Reporting and Verified Citizen Badge (Member-3).
         'citizen_verification.review_started', 'citizen_verification.document_viewed',
         'citizen_verification.approved', 'citizen_verification.rejected',

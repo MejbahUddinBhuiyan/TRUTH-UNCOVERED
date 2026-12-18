@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'truth-uncovered-shell-';
 
-const CACHE_NAME = `${CACHE_PREFIX}v11`;
+const CACHE_NAME = `${CACHE_PREFIX}v14`;
 const OFFLINE_PAGE = '/offline.html';
 
 const OFFLINE_WORKSPACE = '/offline-report.html';
