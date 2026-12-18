@@ -22,12 +22,49 @@
             {{ __('citizen.register_description') }}
         </p>
 
+        @php
+            $selectedAccountType = old('account_type') === 'other' ? 'other' : 'citizen';
+        @endphp
+
         <form
             method="POST"
             action="{{ route('register') }}"
             class="mt-8 space-y-5"
+            data-auth-role-form
         >
             @csrf
+
+            <!-- Account type selector -->
+            <div>
+                <span class="mb-2 block text-sm font-bold">
+                    {{ __('citizen.account_type_label') }}
+                </span>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    @foreach (['citizen', 'other'] as $roleOption)
+                        <label
+                            data-role-option
+                            class="flex focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-[#07655d] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-center text-xs font-bold transition sm:text-sm {{ $selectedAccountType === $roleOption ? 'border-[#07655d] bg-[#e6f4ef] text-[#07655d]' : 'border-slate-300 bg-white text-slate-700 hover:border-[#07655d]' }}"
+                        >
+                            <input
+                                type="radio"
+                                name="account_type"
+                                value="{{ $roleOption }}"
+                                @checked($selectedAccountType === $roleOption)
+                                class="sr-only"
+                            >
+                            <span>{{ __('citizen.account_types.'.$roleOption) }}</span>
+                        </label>
+                    @endforeach
+                </div>
+
+                @error('account_type')
+                    <p role="alert"
+                       class="mt-2 text-sm text-red-700">
+                        {{ $message }}
+                    </p>
+                @enderror
+            </div>
 
             <!-- Name -->
             <div>
@@ -72,6 +109,7 @@
                     autocomplete="email"
                     maxlength="254"
                     required
+                    placeholder="name@example.com"
                     class="w-full rounded-xl border border-slate-300
                            px-4 py-3 outline-none
                            focus:border-[#07655d]"
@@ -159,5 +197,30 @@
     </div>
 
 </section>
+
+<script>
+    (function () {
+        const form = document.querySelector('[data-auth-role-form]');
+        if (!form) return;
+
+        const radios = form.querySelectorAll('input[name="account_type"]');
+        const options = form.querySelectorAll('[data-role-option]');
+
+        const syncState = () => {
+            radios.forEach((radio, idx) => {
+                if (radio.checked) {
+                    options[idx]?.classList.add('border-[#07655d]', 'bg-[#e6f4ef]', 'text-[#07655d]');
+                    options[idx]?.classList.remove('border-slate-300', 'bg-white', 'text-slate-700');
+                } else {
+                    options[idx]?.classList.remove('border-[#07655d]', 'bg-[#e6f4ef]', 'text-[#07655d]');
+                    options[idx]?.classList.add('border-slate-300', 'bg-white', 'text-slate-700');
+                }
+            });
+        };
+
+        radios.forEach((radio) => radio.addEventListener('change', syncState));
+        syncState();
+    })();
+</script>
 
 @endsection

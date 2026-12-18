@@ -90,6 +90,9 @@
 
             </div>
 
+            {{-- Citizen Report Flagging (Module 2, Feature 4) --}}
+            @include('reports.partials.flag-report', ['report' => $report])
+
         </article>
 
         <!-- Report information -->

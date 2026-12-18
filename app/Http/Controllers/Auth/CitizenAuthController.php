@@ -15,7 +15,7 @@ use Illuminate\View\View;
 class CitizenAuthController extends Controller
 {
     /**
-     * Display the citizen registration page.
+     * Display the registration page.
      */
     public function showRegister(): View
     {
@@ -23,11 +23,12 @@ class CitizenAuthController extends Controller
     }
 
     /**
-     * Register a new citizen account.
+     * Public registration creates only non-administrative accounts.
      */
     public function register(Request $request): RedirectResponse
     {
         $validated = $request->validate([
+            'account_type' => ['nullable', 'string', Rule::in(['citizen', 'other'])],
             'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'required',
@@ -44,6 +45,7 @@ class CitizenAuthController extends Controller
                 'regex:/^(?=.*\p{L})(?=.*[0-9]).+$/u',
             ],
         ], [
+            'account_type.in' => __('citizen.errors.account_type_invalid'),
             'name.required' => __('citizen.errors.name_required'),
             'name.max' => __('citizen.errors.name_max'),
             'email.required' => __('citizen.errors.email_required'),
@@ -56,15 +58,23 @@ class CitizenAuthController extends Controller
             'password.confirmed' => __('citizen.errors.password_confirmed'),
         ]);
 
-        // Passwords are hashed using the User model's hashed cast.
-        // Public registration never assigns administrator privileges.
-        $user = User::create($validated);
+        $accountType = $validated['account_type'] ?? 'citizen';
+
+        $user = new User([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => $validated['password'],
+        ]);
+
+        $user->forceFill([
+            'account_type' => $accountType,
+            'is_admin' => false,
+        ])->save();
 
         Auth::login($user);
 
         $request->session()->regenerate();
 
-        // Newly registered citizens use the citizen dashboard.
         return redirect()->intended(route('dashboard'));
     }
 
@@ -81,17 +91,32 @@ class CitizenAuthController extends Controller
      */
     public function login(Request $request): RedirectResponse|JsonResponse
     {
-        $credentials = $request->validate([
+        $validated = $request->validate([
+            'account_type' => ['nullable', 'string', Rule::in(['citizen', 'admin', 'other'])],
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ], [
+            'account_type.in' => __('citizen.errors.account_type_invalid'),
             'email.required' => __('citizen.errors.email_required'),
             'email.email' => __('citizen.errors.email_invalid'),
             'password.required' => __('citizen.errors.password_required'),
         ]);
 
-        if (! Auth::attempt(
-            $credentials,
+        $accountType = $validated['account_type'] ?? null;
+
+        if (! Auth::attemptWhen(
+            ['email' => $validated['email'], 'password' => $validated['password']],
+            static function (User $user) use ($accountType): bool {
+                if ($accountType === null) {
+                    return true;
+                }
+
+                if ($user->isAdmin()) {
+                    return $accountType === 'admin';
+                }
+
+                return $accountType !== 'admin' && $accountType === ($user->account_type ?? 'citizen');
+            },
             $request->boolean('remember')
         )) {
             if ($request->expectsJson()) {
@@ -105,7 +130,7 @@ class CitizenAuthController extends Controller
                 ->withErrors([
                     'email' => __('citizen.invalid_credentials'),
                 ])
-                ->onlyInput('email');
+                ->onlyInput('email', 'account_type');
         }
 
         // Regenerate the session after successful authentication.

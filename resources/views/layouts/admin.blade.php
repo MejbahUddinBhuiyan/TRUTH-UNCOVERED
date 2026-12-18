@@ -14,10 +14,13 @@
 <div class="min-h-screen">
     <header class="border-b border-slate-200 bg-white">
         <div class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-            <a href="{{ route('admin.dashboard') }}" class="flex min-w-0 items-center gap-3">
-                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#07655d] text-xl font-bold text-white">TU</span>
-                <span><span class="block text-lg font-extrabold">Truth Uncovered</span><span class="block text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('admin.common.workspace') }}</span></span>
-            </a>
+            <div class="flex min-w-0 items-center gap-3">
+                @include('partials.corner-back-arrow', ['fallback' => route('admin.dashboard')])
+                <a href="{{ route('admin.dashboard') }}" class="flex min-w-0 items-center gap-3">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#07655d] text-xl font-bold text-white">TU</span>
+                    <span><span class="block text-lg font-extrabold">Truth Uncovered</span><span class="block text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('admin.common.workspace') }}</span></span>
+                </a>
+            </div>
             <div class="flex flex-wrap items-center gap-3">
                 <form method="POST" action="{{ route('language.update') }}" class="flex rounded-xl border border-slate-200 p-1" aria-label="{{ __('admin.common.language') }}">
                     @csrf
@@ -39,6 +42,7 @@
                     @foreach ([
                         ['admin.dashboard', 'admin.dashboard', 'admin.nav.dashboard'],
                         ['admin.reports.index', 'admin.reports.*', 'admin.nav.verification'],
+                        ['admin.moderation.dashboard', 'admin.moderation.*', 'admin.nav.moderation'],
                         ['admin.evidence.index', 'admin.evidence.*', 'admin.evidence.title'],
                         ['admin.publication.index', 'admin.publication.*', 'admin.publication.title'],
                         ['admin.citizen-verification.index', 'admin.citizen-verification.*', 'verification.admin.nav'],
