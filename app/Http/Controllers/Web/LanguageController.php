@@ -24,6 +24,12 @@ class LanguageController extends Controller
             $validated['locale']
         );
 
+        // Remember the choice for email notifications (Multi-Admin Verification).
+        $user = $request->user();
+        if ($user !== null) {
+            $user->forceFill(['preferred_locale' => $validated['locale']])->save();
+        }
+
         return back();
     }
 }

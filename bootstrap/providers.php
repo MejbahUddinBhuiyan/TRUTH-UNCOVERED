@@ -11,4 +11,6 @@ return [
     TrustServiceProvider::class,
     EvidenceServiceProvider::class,
     CitizenVerificationServiceProvider::class,
+    \App\Providers\MultiAdminVerificationServiceProvider::class,
+    \App\Providers\ImpactStoriesServiceProvider::class,
 ];

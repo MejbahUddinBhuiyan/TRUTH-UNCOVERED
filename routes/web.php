@@ -211,3 +211,9 @@ require __DIR__.'/evidence_web.php';
 
 // Anonymous Reporting and Verified Citizen Badge (Member-3).
 require __DIR__.'/verification_web.php';
+
+// Multi-Admin Verification, Organization Assignment and Brevo Email.
+require __DIR__.'/multi_admin_web.php';
+
+// Impact Stories and Documented Outcomes.
+require __DIR__.'/impact_stories_web.php';

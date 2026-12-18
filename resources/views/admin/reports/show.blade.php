@@ -86,6 +86,9 @@
         </div>
     @endif
 
+    {{-- Multi-Admin Verification: section navigation --}}
+    @include('admin.reports.partials._workflow_nav')
+
     {{-- Report information --}}
     <section class="rounded-2xl border border-slate-200
                     bg-white p-6 shadow-sm">
@@ -212,6 +215,12 @@
         </section>
     </div>
 
+    {{-- Multi-Admin Verification: evidence requests, organization assignment, decisions, audit --}}
+    @include('admin.reports.partials._multi_admin_workflow')
+
+    {{-- Impact Stories: documented outcome --}}
+    @include('admin.reports.partials._documented_outcome')
+
     {{-- Administrator Verification Form --}}
     <section id="verification-decision" class="rounded-2xl border border-slate-200
                     bg-white p-6 shadow-sm">
@@ -312,6 +321,9 @@
                         <p id="note-error" class="mt-2 text-sm text-red-700">{{ $message }}</p>
                     @enderror
                 </div>
+
+                {{-- Structured decision details (Multi-Admin Verification) --}}
+                @include('admin.reports.partials._decision_fields')
 
                 <button type="submit"
                         class="rounded-xl bg-[#07655d]

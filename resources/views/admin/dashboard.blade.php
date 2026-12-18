@@ -32,6 +32,9 @@
         </div>
     </section>
 
+    {{-- Multi-Admin Verification workflow cards --}}
+    @include('admin.partials._dashboard_workflow')
+
     <section class="grid gap-4 sm:grid-cols-2" aria-label="{{ __('admin.dashboard.workloads') }}">
         <a href="{{ route('admin.evidence.index') }}" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-[#07655d]">
             <h2 class="font-bold">{{ __('admin.dashboard.stats.evidence_reports') }}</h2>

@@ -231,13 +231,20 @@ return [
         'yes' => 'Yes',
         'no' => 'No',
         'visibility' => ['published' => 'Published', 'hidden' => 'Hidden'],
-        'state_fields' => ['case_stage' => 'Case stage', 'status' => 'Status', 'approval_status' => 'Publication approval', 'publication_requested' => 'Authorization recorded', 'privacy_cleared' => 'Privacy cleared', 'revoked' => 'Revoked', 'visibility' => 'Visibility', 'version' => 'Revision', 'score' => 'Trust score', 'eligible_case_count' => 'Eligible cases', 'changed' => 'Changed', 'verification_status' => 'Verification status'],
-        'subjects' => ['report' => 'Report', 'evidence' => 'Evidence', 'institution' => 'Institution', 'citizen_verification' => 'Citizen verification'],
+        'state_fields' => ['story_status' => 'Story status', 'request_status' => 'Evidence request status', 'assignment_status' => 'Assignment status', 'is_active' => 'Active', 'case_stage' => 'Case stage', 'status' => 'Status', 'approval_status' => 'Publication approval', 'publication_requested' => 'Authorization recorded', 'privacy_cleared' => 'Privacy cleared', 'revoked' => 'Revoked', 'visibility' => 'Visibility', 'version' => 'Revision', 'score' => 'Trust score', 'eligible_case_count' => 'Eligible cases', 'changed' => 'Changed', 'verification_status' => 'Verification status'],
+        'subjects' => ['impact_story' => 'Impact story', 'organization' => 'Organization', 'evidence_request' => 'Evidence request', 'assignment' => 'Organization assignment', 'report' => 'Report', 'evidence' => 'Evidence', 'institution' => 'Institution', 'citizen_verification' => 'Citizen verification'],
         'open_report' => 'Open authorized report',
         'open_institution' => 'Open institution management',
         'empty' => 'No audit events found',
         'empty_help' => 'Try changing the filters. Events appear when administrative actions are performed.',
         'actions' => [
+            // Impact Stories and Documented Outcomes.
+            'outcome' => ['recorded' => 'Documented outcome recorded', 'approved' => 'Documented outcome approved', 'rejected' => 'Documented outcome rejected'],
+            'impact_story' => ['created' => 'Impact story drafted', 'submitted' => 'Impact story submitted for review', 'approved' => 'Impact story approved', 'changes_requested' => 'Impact story changes requested', 'rejected' => 'Impact story rejected', 'published' => 'Impact story published', 'withdrawn' => 'Impact story withdrawn', 'archived' => 'Impact story archived'],
+            // Multi-Admin Verification and Organization Assignment.
+            'evidence_request' => ['created' => 'Additional evidence requested', 'cancelled' => 'Evidence request cancelled', 'reviewed' => 'Additional evidence reviewed'],
+            'assignment' => ['created' => 'Organization assigned', 'reassigned' => 'Organization reassigned', 'cancelled' => 'Assignment cancelled', 'progress_recorded' => 'Case progress updated'],
+            'organization' => ['created' => 'Organization added', 'updated' => 'Organization updated', 'activated' => 'Organization activated', 'deactivated' => 'Organization deactivated'],
             'case' => ['stage_changed' => 'Case stage updated'],
             'citizen_verification' => ['review_started' => 'Citizen verification review started', 'document_viewed' => 'Protected NID image viewed', 'approved' => 'Citizen verification approved', 'rejected' => 'Citizen verification rejected', 'revoked' => 'Citizen verification revoked', 'document_purged' => 'NID image erased (retention)'],
             'report' => ['review_started' => 'Report review started', 'review_resumed' => 'Report review resumed', 'needs_info' => 'Additional information requested', 'verified' => 'Report internally verified', 'rejected' => 'Report rejected', 'action_taken' => 'Case action recorded', 'closed' => 'Case closed'],
@@ -252,6 +259,6 @@ return [
         'decision_required' => 'Choose a verification decision.',
         'note_length' => 'A review reason between 10 and 2000 characters is required.',
         'transition' => 'This report status transition is not allowed.',
-        'stale_review' => 'This report changed after the form was opened. Reload the report and review its latest history before submitting again.',
+        'stale_review' => 'This report has been updated by another administrator. Please refresh the page to review the latest status.',
     ],
 ];

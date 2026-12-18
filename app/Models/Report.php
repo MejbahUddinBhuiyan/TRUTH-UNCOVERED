@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 class Report extends Model
@@ -111,6 +112,38 @@ class Report extends Model
     }
 
     /** Historical workflow values are projected without rewriting old records. */
+    /** Structured evidence requests (Multi-Admin Verification). */
+    public function evidenceRequests(): HasMany
+    {
+        return $this->hasMany(ReportEvidenceRequest::class)->latest('created_at')->latest('id');
+    }
+
+    public function organizationAssignments(): HasMany
+    {
+        return $this->hasMany(ReportOrganizationAssignment::class)->latest('assigned_at')->latest('id');
+    }
+
+    public function activeAssignment(): HasOne
+    {
+        return $this->hasOne(ReportOrganizationAssignment::class)->whereNotNull('active_lock');
+    }
+
+    public function reviewDecisions(): HasMany
+    {
+        return $this->hasMany(ReportReviewDecision::class)->latest('created_at')->latest('id');
+    }
+
+    /** Documented outcome (Impact Stories). */
+    public function caseOutcome(): HasOne
+    {
+        return $this->hasOne(CaseOutcome::class);
+    }
+
+    public function impactStories(): HasMany
+    {
+        return $this->hasMany(ImpactStory::class);
+    }
+
     public function effectiveCaseStage(): ?CaseStage
     {
         if ($this->isDraft()) {
@@ -178,6 +211,47 @@ class Report extends Model
                 $query->where($field, $filters[$field]);
             }
         }
+
+        return $query;
+    }
+
+    /**
+     * Extended administrator queue filters (Multi-Admin Verification).
+     * Every value is validated by the controller before reaching this scope.
+     */
+    public function scopeAdminQueueFilter(Builder $query, array $filters): Builder
+    {
+        $reference = trim((string) ($filters['reference'] ?? ''));
+        if ($reference !== '') {
+            $query->where('reference', 'like', '%'.$reference.'%');
+        }
+        $title = trim((string) ($filters['title'] ?? ''));
+        if ($title !== '') {
+            $query->where('title', 'like', '%'.$title.'%');
+        }
+        if (! empty($filters['district'])) {
+            $query->where('district', $filters['district']);
+        }
+        if (! empty($filters['date_from'])) {
+            $query->where('submitted_at', '>=', Carbon::parse($filters['date_from'])->startOfDay());
+        }
+        if (! empty($filters['date_to'])) {
+            $query->where('submitted_at', '<', Carbon::parse($filters['date_to'])->addDay()->startOfDay());
+        }
+        if (! empty($filters['organization'])) {
+            $query->whereHas('activeAssignment.organization', fn (Builder $q) => $q->where('uuid', $filters['organization']));
+        }
+        match ($filters['assignment'] ?? null) {
+            'active' => $query->whereHas('activeAssignment'),
+            'unassigned' => $query->whereDoesntHave('activeAssignment'),
+            default => null,
+        };
+        match ($filters['evidence_request'] ?? null) {
+            'pending', 'responded' => $query->whereHas('evidenceRequests', fn (Builder $q) => $q->where('status', $filters['evidence_request'])),
+            'any_open' => $query->whereHas('evidenceRequests', fn (Builder $q) => $q->whereIn('status', ReportEvidenceRequest::OPEN_STATUSES)),
+            'none' => $query->whereDoesntHave('evidenceRequests'),
+            default => null,
+        };
 
         return $query;
     }

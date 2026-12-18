@@ -42,6 +42,9 @@
                         ['admin.evidence.index', 'admin.evidence.*', 'admin.evidence.title'],
                         ['admin.publication.index', 'admin.publication.*', 'admin.publication.title'],
                         ['admin.citizen-verification.index', 'admin.citizen-verification.*', 'verification.admin.nav'],
+                        ['admin.organizations.index', 'admin.organizations.*', 'multi_admin.nav.organizations'],
+                        ['admin.email-notifications.index', 'admin.email-notifications.*', 'multi_admin.nav.emails'],
+                        ['admin.impact-stories.index', 'admin.impact-stories.*', 'impact.nav'],
                         ['duplicates.index', 'duplicates.*', 'duplicates.nav'],
                         ['admin.audit.index', 'admin.audit.*', 'admin.audit.title'],
                     ] as [$destination, $pattern, $label])

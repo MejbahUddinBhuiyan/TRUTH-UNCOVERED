@@ -5,13 +5,17 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\ReportCategory;
 use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Organization;
 use App\Models\Report;
+use App\Models\ReportEvidenceRequest;
+use App\Models\ReportReviewDecision;
 use App\Services\AdminReportLifecycleService;
 use App\Services\AdminReportVerificationService;
 use App\Services\Reports\CaseTrackingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -82,6 +86,16 @@ class ReportReviewController extends Controller
                 'nullable',
                 Rule::in(array_keys($sortOptions)),
             ],
+
+            // Extended filters (Multi-Admin Verification).
+            'reference' => ['nullable', 'string', 'max:40'],
+            'title' => ['nullable', 'string', 'max:150'],
+            'district' => ['nullable', 'string', 'max:100'],
+            'organization' => ['nullable', 'uuid'],
+            'date_from' => ['nullable', 'date_format:Y-m-d'],
+            'date_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:date_from'],
+            'evidence_request' => ['nullable', Rule::in(['pending', 'responded', 'any_open', 'none'])],
+            'assignment' => ['nullable', Rule::in(['active', 'unassigned'])],
         ]);
 
         $sort = $validated['sort'] ?? 'newest';
@@ -97,6 +111,9 @@ class ReportReviewController extends Controller
                 'category' => $validated['category'] ?? null,
                 'division' => $validated['division'] ?? null,
             ])
+            ->adminQueueFilter($validated)
+            ->with(['activeAssignment.organization:id,uuid,name,name_bn'])
+            ->withCount(['evidenceRequests as open_evidence_requests_count' => fn ($q) => $q->whereIn('status', ReportEvidenceRequest::OPEN_STATUSES)])
             ->orderBy($sortColumn, $sortDirection)
             ->orderByDesc('id')
             ->paginate(15)
@@ -118,6 +135,9 @@ class ReportReviewController extends Controller
             'divisions' => $divisions,
             'filters' => $validated,
             'sort' => $sort,
+            'organizations' => Organization::query()->orderBy('name')->get(['uuid', 'name', 'name_bn']),
+            'districts' => Report::query()->where('status', '!=', ReportStatus::Draft->value)
+                ->whereNotNull('district')->where('district', '!=', '')->distinct()->orderBy('district')->pluck('district'),
         ]);
     }
 
@@ -176,7 +196,20 @@ class ReportReviewController extends Controller
                 'max:2000',
             ],
             'review_revision' => ['nullable', 'string', 'regex:/^[a-f0-9]{64}$/'],
+            // Structured decision details (Multi-Admin Verification).
+            'rejection_category' => [
+                // Required by the current decision form (which sends `structured_decision`).
+                // Older integrations without the marker keep the original contract.
+                Rule::requiredIf(fn (): bool => $request->boolean('structured_decision')
+                    && $request->input('status') === ReportStatus::Rejected->value),
+                'nullable',
+                Rule::in(ReportReviewDecision::REJECTION_CATEGORIES),
+            ],
+            'internal_note' => ['nullable', 'string', 'max:2000'],
         ], [
+            'rejection_category.required' => __('multi_admin.validation.rejection_category'),
+            'rejection_category.in' => __('multi_admin.validation.rejection_category'),
+            'internal_note.max' => __('multi_admin.validation.internal_note'),
             'status.required' => __('admin.validation.decision_required'),
             'status.in' => __('admin.validation.transition'),
             'note.required' => __('admin.validation.note_length'),
@@ -201,13 +234,30 @@ class ReportReviewController extends Controller
 
         // Apply the decision through the secure service.
         // It enforces allowed transitions and records history.
-        $verificationService->transition(
-            $report,
-            $request->user(),
-            ReportStatus::from($validated['status']),
-            $validated['note'],
-            $revision
-        );
+        // The decision and its structured details commit together or not at all.
+        DB::transaction(function () use ($report, $request, $validated, $revision, $verificationService): void {
+            $status = ReportStatus::from($validated['status']);
+            $internalNote = filled($validated['internal_note'] ?? null) ? trim($validated['internal_note']) : null;
+
+            $verificationService->transition(
+                $report,
+                $request->user(),
+                $status,
+                $validated['note'],
+                $revision,
+                $internalNote
+            );
+
+            ReportReviewDecision::create([
+                'report_id' => $report->getKey(),
+                'status_history_id' => $report->statusHistories()->max('id'),
+                'admin_id' => $request->user()->getKey(),
+                'decision' => $status->value,
+                'rejection_category' => $status === ReportStatus::Rejected ? ($validated['rejection_category'] ?? null) : null,
+                'internal_note' => $internalNote,
+                'created_at' => now(),
+            ]);
+        }, 3);
 
         // Return to the report with a translated success message.
         return redirect()

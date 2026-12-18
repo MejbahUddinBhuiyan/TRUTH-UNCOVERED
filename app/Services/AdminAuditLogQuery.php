@@ -5,6 +5,9 @@ namespace App\Services;
 use App\Enums\CaseStage;
 use App\Enums\ReportStatus;
 use App\Enums\TrustStatus;
+use App\Models\ImpactStory;
+use App\Models\ReportEvidenceRequest;
+use App\Models\ReportOrganizationAssignment;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -28,6 +31,14 @@ class AdminAuditLogQuery
         'citizen_verification.review_started', 'citizen_verification.document_viewed',
         'citizen_verification.approved', 'citizen_verification.rejected',
         'citizen_verification.revoked', 'citizen_verification.document_purged',
+        // Multi-Admin Verification and Organization Assignment.
+        'evidence_request.created', 'evidence_request.cancelled', 'evidence_request.reviewed',
+        'assignment.created', 'assignment.reassigned', 'assignment.cancelled', 'assignment.progress_recorded',
+        'organization.created', 'organization.updated', 'organization.activated', 'organization.deactivated',
+        // Impact Stories and Documented Outcomes.
+        'outcome.recorded', 'outcome.approved', 'outcome.rejected',
+        'impact_story.created', 'impact_story.submitted', 'impact_story.approved', 'impact_story.changes_requested',
+        'impact_story.rejected', 'impact_story.published', 'impact_story.withdrawn', 'impact_story.archived',
     ];
 
     /** The outer query supports ordinary SQL filtering, ordering and pagination. */
@@ -176,7 +187,19 @@ class AdminAuditLogQuery
                 $safe[$key] = $data[$key];
             }
         }
-        foreach (['publication_requested', 'privacy_cleared', 'revoked'] as $key) {
+        // Multi-Admin Verification workflow states (closed vocabularies only).
+        foreach ([
+            'request_status' => ReportEvidenceRequest::STATUSES,
+            'assignment_status' => ReportOrganizationAssignment::STATUSES,
+            // Impact Stories and Documented Outcomes.
+            'story_status' => ImpactStory::STATUSES,
+            'verification_status' => ['pending', 'approved', 'rejected'],
+        ] as $key => $values) {
+            if (in_array($data[$key] ?? null, $values, true)) {
+                $safe[$key] = $data[$key];
+            }
+        }
+        foreach (['publication_requested', 'privacy_cleared', 'revoked', 'is_active'] as $key) {
             if (is_bool($data[$key] ?? null)) {
                 $safe[$key] = $data[$key];
             }

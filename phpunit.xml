@@ -34,5 +34,7 @@
         <env name="DB_DATABASE" value=":memory:" force="true"/>
 
         <env name="DUPLICATE_DETECTION_ENABLED" value="false" force="true"/>
-    </php>
+        <env name="BREVO_ENABLED" value="false" force="true"/>
+        <env name="BREVO_API_KEY" value="" force="true"/>
+</php>
 </phpunit>
