@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Exceptions\OfflineWorkspaceConflict;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -102,6 +103,31 @@ class User extends Authenticatable
     public function reports(): HasMany
     {
         return $this->hasMany(Report::class);
+    }
+
+    public function authoredArticles(): HasMany
+    {
+        return $this->hasMany(Article::class, 'author_id');
+    }
+
+    public function topicSubscriptions(): HasMany
+    {
+        return $this->hasMany(TopicSubscription::class);
+    }
+
+    public function followedTopics(): BelongsToMany
+    {
+        return $this->belongsToMany(Topic::class, 'topic_subscriptions')->withTimestamps();
+    }
+
+    public function contributorApprovals(): HasMany
+    {
+        return $this->hasMany(ContributorApproval::class);
+    }
+
+    public function articleNotificationDeliveries(): HasMany
+    {
+        return $this->hasMany(ArticleNotificationDelivery::class);
     }
 
     public function reportFlags(): HasMany
