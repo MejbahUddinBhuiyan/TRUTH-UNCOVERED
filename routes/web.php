@@ -220,3 +220,6 @@ require __DIR__.'/multi_admin_web.php';
 
 // Impact Stories and Documented Outcomes.
 require __DIR__.'/impact_stories_web.php';
+
+// Legal Awareness articles, contributor approvals, categories and topics.
+require __DIR__.'/legal_awareness_web.php';

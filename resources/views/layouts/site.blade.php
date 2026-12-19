@@ -59,6 +59,14 @@
     <link rel="stylesheet" href="{{ asset('notifications.css') }}">
 </head>
 
+@php
+    $legalUnreadNotificationCount = auth()->check()
+        ? auth()->user()->unreadNotifications()
+            ->where('type', \App\Notifications\LegalAwareness\ArticlePublishedNotification::class)
+            ->count()
+        : 0;
+@endphp
+
 <body class="min-h-screen bg-[#f5f9f6] font-sans text-[#102f3a]">
 
     <!-- Development notice -->
@@ -78,7 +86,7 @@
     <header class="relative z-30 border-b border-slate-200 bg-white">
 
         <div class="mx-auto flex max-w-7xl items-center
-                    justify-between gap-4 px-5 py-5">
+                    justify-between gap-4 px-5 py-5 xl:flex-wrap">
 
             <div class="flex min-w-0 items-center gap-3">
                 @include('partials.corner-back-arrow', ['fallback' => route('home')])
@@ -136,80 +144,24 @@
             </a>
             </div>
 
-            <!-- Desktop navigation -->
-            <nav
-                class="hidden items-center gap-6 text-sm
-                       font-semibold text-slate-600 xl:flex"
-                aria-label="Main navigation"
-            >
-
-                <a
-                    href="{{ route('home') }}"
-                    class="hover:text-[#07655d]"
-                >
-                    {{ __('ui.home') }}
-                </a>
-
-                <a
-                    href="{{ route('home') }}#how-it-works"
-                    class="hover:text-[#07655d]"
-                >
-                    {{ __('ui.how_it_works') }}
-                </a>
-
-                <a
-                    href="{{ route('home') }}#privacy"
-                    class="hover:text-[#07655d]"
-                >
-                    {{ __('ui.privacy') }}
-                </a>
-
-                <a
-                    href="{{ route('public-reports.index') }}"
-                    class="hover:text-[#07655d]"
-                >
-                    {{ __('ui.public_reports') }}
-                </a>
-
-                <a href="{{ route('analytics.index') }}" class="hover:text-[#07655d]" @if(request()->routeIs('analytics.index')) aria-current="page" @endif>
-                    {{ __('analytics.nav') }}
-                </a>
-
-                <a
-                    href="{{ route('impact-stories.index') }}"
-                    class="hover:text-[#07655d]"
-                    @if(request()->routeIs('impact-stories.*')) aria-current="page" @endif
-                >
-                    {{ __('impact.nav_public') }}
-                </a>
-
-                <a
-                    href="{{ route('trust.dashboard') }}"
-                    class="hover:text-[#07655d]"
-                >
-                    {{ __('trust.nav') }}
-                </a>
+            <!-- Desktop right-side controls -->
+            <div class="hidden items-center gap-3 xl:flex">
 
                 @auth
                     <a
-                        href="{{ route('reports.create') }}"
-                        class="hover:text-[#07655d]"
+                        href="{{ route('legal.notifications.index') }}"
+                        class="relative rounded-xl px-3 py-2 text-sm font-bold text-[#07655d] hover:bg-slate-100"
+                        aria-label="{{ __('legal.notifications.nav') }}@if ($legalUnreadNotificationCount > 0), {{ __('legal.notifications.unread_count', ['count' => $legalUnreadNotificationCount]) }}@endif"
                     >
-                        {{ __('ui.report_incident') }}
-                    </a>
-
-                    <a
-                        href="{{ route('reports.index') }}"
-                        class="hover:text-[#07655d]"
-                    >
-                        {{ __('ui.my_reports') }}
+                        <svg class="inline h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+                        </svg>
+                        <span>{{ __('legal.notifications.nav') }}</span>
+                        @if ($legalUnreadNotificationCount > 0)
+                            <span class="ml-1 rounded-full bg-[#07655d] px-2 py-1 text-xs text-white">{{ $legalUnreadNotificationCount }}</span>
+                        @endif
                     </a>
                 @endauth
-
-            </nav>
-
-            <!-- Desktop right-side controls -->
-            <div class="hidden items-center gap-3 xl:flex">
 
                 <!-- Language switch -->
                 <form
@@ -297,6 +249,100 @@
 
             </div>
 
+            <!-- Desktop navigation -->
+            <nav
+                class="hidden w-full min-w-0 flex-wrap items-center
+                       justify-center gap-x-5 gap-y-3 text-sm
+                       font-semibold text-slate-600 xl:flex"
+                aria-label="Main navigation"
+            >
+
+                <a
+                    href="{{ route('home') }}"
+                    class="hover:text-[#07655d]"
+                >
+                    {{ __('ui.home') }}
+                </a>
+
+                <a
+                    href="{{ route('home') }}#how-it-works"
+                    class="hover:text-[#07655d]"
+                >
+                    {{ __('ui.how_it_works') }}
+                </a>
+
+                <a
+                    href="{{ route('home') }}#privacy"
+                    class="hover:text-[#07655d]"
+                >
+                    {{ __('ui.privacy') }}
+                </a>
+
+                <a
+                    href="{{ route('public-reports.index') }}"
+                    class="hover:text-[#07655d]"
+                >
+                    {{ __('ui.public_reports') }}
+                </a>
+
+                <a href="{{ route('analytics.index') }}" class="hover:text-[#07655d]" @if(request()->routeIs('analytics.index')) aria-current="page" @endif>
+                    {{ __('analytics.nav') }}
+                </a>
+
+                <a
+                    href="{{ route('impact-stories.index') }}"
+                    class="hover:text-[#07655d]"
+                    @if(request()->routeIs('impact-stories.*')) aria-current="page" @endif
+                >
+                    {{ __('impact.nav_public') }}
+                </a>
+
+                <a
+                    href="{{ route('legal.public.index') }}"
+                    class="hover:text-[#07655d]"
+                    @if(request()->routeIs('legal.public.*')) aria-current="page" @endif
+                >
+                    {{ __('legal.public.nav') }}
+                </a>
+
+                <a
+                    href="{{ route('trust.dashboard') }}"
+                    class="hover:text-[#07655d]"
+                >
+                    {{ __('trust.nav') }}
+                </a>
+
+                @auth
+                    @if (auth()->user()->isApprovedContributor())
+                        <a
+                            href="{{ route('legal.contributor.articles.index') }}"
+                            class="hover:text-[#07655d]"
+                        >
+                            {{ __('legal.contributor.dashboard') }}
+                        </a>
+                    @endif
+
+                    <a href="{{ route('legal.followed-topics.index') }}" class="hover:text-[#07655d]">
+                        {{ __('legal.topics.my_followed') }}
+                    </a>
+
+                    <a
+                        href="{{ route('reports.create') }}"
+                        class="hover:text-[#07655d]"
+                    >
+                        {{ __('ui.report_incident') }}
+                    </a>
+
+                    <a
+                        href="{{ route('reports.index') }}"
+                        class="hover:text-[#07655d]"
+                    >
+                        {{ __('ui.my_reports') }}
+                    </a>
+                @endauth
+
+            </nav>
+
             <!-- Mobile navigation -->
             <details class="relative xl:hidden">
 
@@ -340,11 +386,32 @@
                         {{ __('impact.nav_public') }}
                     </a>
 
+                    <a href="{{ route('legal.public.index') }}" @if(request()->routeIs('legal.public.*')) aria-current="page" @endif>
+                        {{ __('legal.public.nav') }}
+                    </a>
+
                     <a href="{{ route('trust.dashboard') }}">
                         {{ __('trust.nav') }}
                     </a>
 
                     @auth
+                        @if (auth()->user()->isApprovedContributor())
+                            <a href="{{ route('legal.contributor.articles.index') }}">
+                                {{ __('legal.contributor.dashboard') }}
+                            </a>
+                        @endif
+
+                        <a href="{{ route('legal.followed-topics.index') }}">
+                            {{ __('legal.topics.my_followed') }}
+                        </a>
+
+                        <a href="{{ route('legal.notifications.index') }}">
+                            {{ __('legal.notifications.nav') }}
+                            @if ($legalUnreadNotificationCount > 0)
+                                <span class="rounded-full bg-[#07655d] px-2 py-1 text-xs text-white">{{ $legalUnreadNotificationCount }}</span>
+                            @endif
+                        </a>
+
                         <a href="{{ route('reports.create') }}">
                             {{ __('ui.report_incident') }}
                         </a>
