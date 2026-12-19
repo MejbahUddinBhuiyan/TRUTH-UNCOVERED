@@ -2,6 +2,7 @@
 
 namespace App\Services\LegalAwareness;
 
+use App\Jobs\SendArticlePublishedNotifications;
 use App\Models\Article;
 use App\Models\User;
 use Illuminate\Support\Arr;
@@ -31,6 +32,10 @@ class ArticlePublishingService
 
             if ($article->wasRecentlyCreated) {
                 $article->topics()->sync($data['topics'] ?? []);
+
+                if ($article->status === Article::PUBLISHED) {
+                    $this->notifyFollowersAfterCommit($article);
+                }
             }
 
             return $article;
@@ -46,6 +51,7 @@ class ArticlePublishingService
             $this->assertVersion($lockedArticle, (int) $data['version']);
 
             $lockedArticle->fill($this->contentAttributes($data, (int) $lockedArticle->getKey()));
+            $firstPublication = $data['intent'] === 'publish' && $lockedArticle->published_at === null;
             if ($data['intent'] === 'publish') {
                 $lockedArticle->status = Article::PUBLISHED;
             } elseif ($data['intent'] === 'draft' || $data['intent'] === 'preview') {
@@ -56,6 +62,10 @@ class ArticlePublishingService
             }
             $lockedArticle->forceFill(['version' => $lockedArticle->version + 1])->save();
             $lockedArticle->topics()->sync($data['topics'] ?? []);
+
+            if ($firstPublication) {
+                $this->notifyFollowersAfterCommit($lockedArticle);
+            }
 
             return $lockedArticle;
         });
@@ -80,6 +90,7 @@ class ArticlePublishingService
                 ]);
             }
 
+            $firstPublication = $action === 'publish' && $lockedArticle->published_at === null;
             if ($action === 'publish') {
                 $lockedArticle->status = Article::PUBLISHED;
                 $lockedArticle->published_at ??= now();
@@ -90,8 +101,19 @@ class ArticlePublishingService
             }
             $lockedArticle->forceFill(['version' => $lockedArticle->version + 1])->save();
 
+            if ($firstPublication) {
+                $this->notifyFollowersAfterCommit($lockedArticle);
+            }
+
             return $lockedArticle;
         });
+    }
+
+    private function notifyFollowersAfterCommit(Article $article): void
+    {
+        $articleId = (int) $article->getKey();
+
+        DB::afterCommit(static fn () => SendArticlePublishedNotifications::dispatch($articleId));
     }
 
     /** @param array<string, mixed> $data

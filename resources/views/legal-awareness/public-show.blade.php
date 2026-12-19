@@ -15,7 +15,25 @@
         @if ($article->topics->isNotEmpty())
             <div class="mt-5 flex flex-wrap items-center gap-2" aria-label="{{ __('legal.public.topics') }}">
                 @foreach ($article->topics as $topic)
-                    <a href="{{ route('legal.public.index', ['topic' => $topic->slug]) }}" class="rounded-full bg-[#eff7f2] px-3 py-1 text-sm font-semibold text-[#075e56] hover:bg-[#dcefe5]">{{ $topic->localized('name') }}</a>
+                    <div class="flex items-center gap-2 rounded-full bg-[#eff7f2] px-3 py-1 text-sm font-semibold text-[#075e56]">
+                        <a href="{{ route('legal.public.index', ['topic' => $topic->slug]) }}" class="hover:underline">{{ $topic->localized('name') }}</a>
+                        @auth
+                            @if (in_array($topic->getKey(), $followedTopicIds, true))
+                                <form method="POST" action="{{ route('legal.topics.unfollow', $topic) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="underline">{{ __('legal.topics.unfollow') }}</button>
+                                </form>
+                            @else
+                                <form method="POST" action="{{ route('legal.topics.follow', $topic) }}">
+                                    @csrf
+                                    <button type="submit" class="underline">{{ __('legal.topics.follow') }}</button>
+                                </form>
+                            @endif
+                        @else
+                            <a href="{{ route('login') }}" class="underline">{{ __('legal.topics.login_prompt') }}</a>
+                        @endauth
+                    </div>
                 @endforeach
             </div>
         @endif

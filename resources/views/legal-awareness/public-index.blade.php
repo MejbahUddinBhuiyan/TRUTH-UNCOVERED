@@ -14,6 +14,10 @@
 </section>
 
 <section class="mx-auto max-w-7xl space-y-8 px-5 py-10">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-2xl font-extrabold text-[#102f3a]">{{ __('legal.topics.title') }}</h2>
+        <a href="{{ route('legal.topics.index') }}" class="rounded-xl border border-[#07655d] px-4 py-2 text-sm font-bold text-[#07655d] hover:bg-[#eff7f2]">{{ __('legal.topics.browse') }}</a>
+    </div>
     <section aria-labelledby="article-categories-heading">
         <h2 id="article-categories-heading" class="text-2xl font-extrabold text-[#102f3a]">{{ __('legal.public.browse_categories') }}</h2>
         <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

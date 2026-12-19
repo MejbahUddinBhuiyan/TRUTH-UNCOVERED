@@ -59,6 +59,14 @@
     <link rel="stylesheet" href="{{ asset('notifications.css') }}">
 </head>
 
+@php
+    $legalUnreadNotificationCount = auth()->check()
+        ? auth()->user()->unreadNotifications()
+            ->where('type', \App\Notifications\LegalAwareness\ArticlePublishedNotification::class)
+            ->count()
+        : 0;
+@endphp
+
 <body class="min-h-screen bg-[#f5f9f6] font-sans text-[#102f3a]">
 
     <!-- Development notice -->
@@ -208,6 +216,10 @@
                         </a>
                     @endif
 
+                    <a href="{{ route('legal.followed-topics.index') }}" class="hover:text-[#07655d]">
+                        {{ __('legal.topics.my_followed') }}
+                    </a>
+
                     <a
                         href="{{ route('reports.create') }}"
                         class="hover:text-[#07655d]"
@@ -227,6 +239,22 @@
 
             <!-- Desktop right-side controls -->
             <div class="hidden items-center gap-3 xl:flex">
+
+                @auth
+                    <a
+                        href="{{ route('legal.notifications.index') }}"
+                        class="relative rounded-xl px-3 py-2 text-sm font-bold text-[#07655d] hover:bg-slate-100"
+                        aria-label="{{ __('legal.notifications.nav') }}@if ($legalUnreadNotificationCount > 0), {{ __('legal.notifications.unread_count', ['count' => $legalUnreadNotificationCount]) }}@endif"
+                    >
+                        <svg class="inline h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+                        </svg>
+                        <span>{{ __('legal.notifications.nav') }}</span>
+                        @if ($legalUnreadNotificationCount > 0)
+                            <span class="ml-1 rounded-full bg-[#07655d] px-2 py-1 text-xs text-white">{{ $legalUnreadNotificationCount }}</span>
+                        @endif
+                    </a>
+                @endauth
 
                 <!-- Language switch -->
                 <form
@@ -371,6 +399,17 @@
                                 {{ __('legal.contributor.dashboard') }}
                             </a>
                         @endif
+
+                        <a href="{{ route('legal.followed-topics.index') }}">
+                            {{ __('legal.topics.my_followed') }}
+                        </a>
+
+                        <a href="{{ route('legal.notifications.index') }}">
+                            {{ __('legal.notifications.nav') }}
+                            @if ($legalUnreadNotificationCount > 0)
+                                <span class="rounded-full bg-[#07655d] px-2 py-1 text-xs text-white">{{ $legalUnreadNotificationCount }}</span>
+                            @endif
+                        </a>
 
                         <a href="{{ route('reports.create') }}">
                             {{ __('ui.report_incident') }}

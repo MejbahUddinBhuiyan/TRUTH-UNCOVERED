@@ -4,11 +4,14 @@ use App\Http\Controllers\Admin\ArticleCategoryController;
 use App\Http\Controllers\Admin\ContributorApprovalController;
 use App\Http\Controllers\Admin\LegalArticleAdminController;
 use App\Http\Controllers\Admin\TopicController;
+use App\Http\Controllers\LegalAwareness\ArticleNotificationController;
 use App\Http\Controllers\LegalAwareness\ContributorArticleController;
 use App\Http\Controllers\LegalAwareness\PublicLegalArticleController;
+use App\Http\Controllers\LegalAwareness\TopicSubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/know-your-rights', [PublicLegalArticleController::class, 'index'])->name('legal.public.index');
+Route::get('/know-your-rights/topics', [TopicSubscriptionController::class, 'index'])->name('legal.topics.index');
 Route::get('/know-your-rights/{slug}', [PublicLegalArticleController::class, 'show'])
     ->where('slug', '[^/]{1,190}')
     ->name('legal.public.show');
@@ -28,6 +31,22 @@ Route::middleware('auth')
                 ->whereNumber('article')->middleware('throttle:20,1')->name($action);
         }
     });
+
+Route::middleware('auth')->group(function (): void {
+    Route::post('/topics/{topic}/follow', [TopicSubscriptionController::class, 'follow'])
+        ->whereNumber('topic')->middleware('throttle:30,1')->name('legal.topics.follow');
+    Route::delete('/topics/{topic}/follow', [TopicSubscriptionController::class, 'unfollow'])
+        ->whereNumber('topic')->middleware('throttle:30,1')->name('legal.topics.unfollow');
+    Route::get('/my-followed-topics', [TopicSubscriptionController::class, 'followed'])
+        ->name('legal.followed-topics.index');
+
+    Route::get('/my-notifications', [ArticleNotificationController::class, 'index'])
+        ->name('legal.notifications.index');
+    Route::get('/my-notifications/{notification}/open', [ArticleNotificationController::class, 'open'])
+        ->whereUuid('notification')->name('legal.notifications.open');
+    Route::post('/my-notifications/{notification}/read', [ArticleNotificationController::class, 'markAsRead'])
+        ->whereUuid('notification')->name('legal.notifications.read');
+});
 
 Route::middleware(['auth', 'admin'])
     ->prefix('admin/legal-awareness')

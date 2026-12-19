@@ -80,6 +80,10 @@ class PublicLegalArticleController extends Controller
                 && SafeExternalUrl::isSafe($source['url'] ?? null))
             ->values();
 
-        return view('legal-awareness.public-show', compact('article', 'related', 'sources'));
+        $followedTopicIds = auth()->check()
+            ? auth()->user()->followedTopics()->pluck('topics.id')->map(static fn ($id): int => (int) $id)->all()
+            : [];
+
+        return view('legal-awareness.public-show', compact('article', 'related', 'sources', 'followedTopicIds'));
     }
 }
