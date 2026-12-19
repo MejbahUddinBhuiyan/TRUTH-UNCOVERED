@@ -2,6 +2,7 @@
 
 namespace App\Services\Reports;
 
+use App\Enums\CaseStage;
 use App\Enums\IdentityDisplayMode;
 use App\Enums\ReportCategory;
 use App\Enums\ReportStatus;
@@ -10,6 +11,7 @@ use App\Models\Institution;
 use App\Models\Report;
 use App\Models\ReportStatusHistory;
 use App\Models\User;
+use App\Rules\BribeAmount;
 use App\Support\Bangladesh;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +32,7 @@ class ReportService
         'institution_name',
         'title',
         'category',
+        'bribe_amount',
         'description',
         'incident_date',
         'incident_time',
@@ -110,9 +113,7 @@ class ReportService
      */
     public function updateDraft(Report $report, User $user, array $attributes): Report
     {
-        $payload = $this->prepareAttributes($attributes);
-
-        return DB::transaction(function () use ($report, $user, $payload): Report {
+        return DB::transaction(function () use ($report, $user, $attributes): Report {
             $locked = Report::query()
                 ->whereKey($report->id)
                 ->lockForUpdate()
@@ -125,7 +126,7 @@ class ReportService
                 );
             }
 
-            $locked->fill($payload);
+            $locked->fill($this->prepareAttributes($attributes, $locked));
             $locked->save();
 
             $this->recordHistory(
@@ -162,6 +163,8 @@ class ReportService
 
             $locked->reference = $this->referenceGenerator->nextForYear(now());
             $locked->status = ReportStatus::Submitted;
+            $locked->case_stage = CaseStage::Received;
+            $locked->case_stage_version = 0;
             $locked->submitted_at = now();
             $locked->save();
 
@@ -218,11 +221,12 @@ class ReportService
      *
      * @return array<string, mixed>
      */
-    public static function submissionRules(): array
+    public static function submissionRules(?string $category = null): array
     {
         return [
             'title' => ['required', 'string', 'min:5', 'max:200'],
             'category' => ['required', 'string', Rule::in(ReportCategory::values())],
+            'bribe_amount' => ['nullable', new BribeAmount($category)],
             'description' => ['required', 'string', 'min:20', 'max:10000'],
             'incident_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'incident_time' => ['nullable', 'date_format:H:i'],
@@ -240,6 +244,7 @@ class ReportService
         $data = [
             'title' => $report->title,
             'category' => $report->category?->value,
+            'bribe_amount' => $report->bribe_amount,
             'description' => $report->description,
             'incident_date' => $report->incident_date?->format('Y-m-d'),
             'incident_time' => $report->incident_time,
@@ -251,9 +256,21 @@ class ReportService
             'identity_preference' => $report->identity_preference?->value,
         ];
 
-        $validator = Validator::make($data, self::submissionRules());
+        $validator = Validator::make($data, self::submissionRules($data['category']));
 
-        $validator->after(function ($validator) use ($data): void {
+        $validator->after(function ($validator) use ($data, $report): void {
+            // Verified Citizen attribution (Member-3): only while the owner
+            // holds a current badge. Never trusted from the client.
+            if (
+                $data['identity_preference'] === IdentityDisplayMode::VerifiedCitizen->value
+                && ! ($report->user?->isVerifiedCitizen() ?? false)
+            ) {
+                $validator->errors()->add(
+                    'identity_preference',
+                    __('verification.errors.verified_mode_requires_badge')
+                );
+            }
+
             if (
                 ! empty($data['division'])
                 && ! empty($data['district'])
@@ -273,7 +290,7 @@ class ReportService
      * @param  array<string, mixed>  $attributes
      * @return array<string, mixed>
      */
-    private function prepareAttributes(array $attributes): array
+    private function prepareAttributes(array $attributes, ?Report $report = null): array
     {
         $filtered = Arr::only($attributes, self::ALLOWED_FIELDS);
 
@@ -283,11 +300,27 @@ class ReportService
             'upazila_or_location',
             'institution_name',
             'incident_time',
+            'bribe_amount',
         ] as $textField) {
             if (array_key_exists($textField, $filtered) && is_string($filtered[$textField])) {
                 $trimmed = trim($filtered[$textField]);
                 $filtered[$textField] = $trimmed === '' ? null : $trimmed;
             }
+        }
+
+        $category = array_key_exists('category', $filtered)
+            ? $filtered['category'] : $report?->category?->value;
+
+        if (array_key_exists('bribe_amount', $filtered)) {
+            Validator::make($filtered, [
+                'bribe_amount' => ['nullable', new BribeAmount($category)],
+            ])->validate();
+        }
+
+        // Old clients can change category without knowing about monetary input.
+        // Do not retain an amount when a draft moves to an unrelated category.
+        if (array_key_exists('category', $filtered) && ! in_array($category, BribeAmount::CATEGORIES, true)) {
+            $filtered['bribe_amount'] = null;
         }
 
         if (! empty($filtered['institution_id'])) {

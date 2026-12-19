@@ -35,6 +35,10 @@ return [
     'fields' => [
         'category' => 'Incident category',
         'category_placeholder' => 'Select a category',
+        'bribe_amount' => 'Bribe or demanded amount (BDT, optional)',
+        'bribe_amount_placeholder' => 'Example: 1250.50',
+        'bribe_amount_help' => 'For bribery or extortion only. Enter taka using English digits, with up to two decimal places (maximum 9999999999.99 BDT). Leave blank if unknown. This amount remains private and is not used in public statistics.',
+        'bribe_amount_offline' => 'When saved offline, this amount stays with your encrypted report. Sign in with the same account to synchronize it.',
         'title' => 'Short report title',
         'title_placeholder' => 'Summarize the incident clearly without exposing personal names',
         'description' => 'Detailed description',
@@ -97,8 +101,8 @@ return [
             'description' => 'Reviewers see only a private case reference without your registered name. Never shown publicly.',
         ],
         'verified_citizen' => [
-            'title' => 'Verified citizen attribution (Private to reviewers)',
-            'description' => 'Prepared for future Verified Citizen badge workflows. Public directories still never display your identity.',
+            'title' => 'Verified Citizen attribution',
+            'description' => 'The public summary may show the label "Verified Citizen" instead of "Anonymous Citizen". Your name, email and account are never shown. Requires a current Verified Citizen badge.',
         ],
     ],
 
@@ -148,8 +152,9 @@ return [
         'no_timeline' => 'No status events recorded yet.',
         'not_specified' => 'Not specified',
         'private_notice' => 'Your report is private. It is accessible only to you and authorized reviewers, and will never appear in the Public Verified Report Directory unless separately reviewed and cleared.',
-        'locked_notice' => 'This report has been submitted and is locked from direct editing to preserve verification integrity. Future Module 2 workflows will support formal follow-up notes.',
-        'evidence_notice' => 'Encrypted Evidence Vault uploads and Offline PWA draft synchronization integrate with this report UUID (:uuid).',
+        'locked_notice' => 'This report has been submitted and is locked from direct editing to preserve verification integrity.',
+        'track_case_notice' => 'You can track your case and provide additional information through the Track Case page.',
+        'track_case_history' => 'This case is closed or rejected. You can still read its existing history on the Track Case page, but additional information cannot be submitted.',
     ],
 
     'confirmation' => [
@@ -195,6 +200,8 @@ return [
     ],
 
     'validation' => [
+        'bribe_amount' => 'Enter a BDT amount from 0 to 9999999999.99 using English digits and up to two decimal places, for example 1250.50. Do not use commas, currency symbols or scientific notation.',
+        'bribe_amount_category' => 'An amount can only be supplied for a bribery or extortion report.',
         'status_prohibited' => 'Reporters cannot set verification or approval statuses directly.',
         'reference_prohibited' => 'Reference numbers are generated automatically by the system upon submission.',
         'title_required' => 'Please enter a short report title before submitting.',

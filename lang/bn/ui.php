@@ -17,6 +17,7 @@ return [
     'login' => 'লগইন',
     'sign_up' => 'নিবন্ধন',
     'dashboard' => 'ড্যাশবোর্ড',
+    'admin_dashboard' => 'অ্যাডমিন ড্যাশবোর্ড',
     'logout' => 'লগআউট',
 
     'get_started' => 'শুরু করুন',

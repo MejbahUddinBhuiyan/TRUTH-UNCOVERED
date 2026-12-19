@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07655d">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Report an Incident | Truth Uncovered</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" href="/icons/icon-192.png" type="image/png">
+    <link rel="stylesheet" href="/offline-report.css">
+    <link rel="stylesheet" href="/simple-offline.css">
+    <link rel="stylesheet" href="/notifications.css">
+</head>
+<body>
+    <div class="so-preview" data-t="preview">Development preview — use fictional information during testing.</div>
+    <header class="so-site-header">
+        <div class="so-container so-header-inner">
+            <a href="/" class="so-brand" data-aria="brand_home" aria-label="Truth Uncovered — Home">
+                <span class="so-brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 40 40" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 4 32 9v10c0 8-5 14-12 17C13 33 8 27 8 19V9Z"></path>
+                        <path d="m14 20 4 4 8-9"></path>
+                    </svg>
+                </span>
+                <span><strong>Truth Uncovered</strong><small data-t="tagline">Accountability through truth</small></span>
+            </a>
+            <nav class="so-site-nav" data-aria="main_navigation" aria-label="Main navigation">
+                <a href="/" data-t="home">Home</a>
+                <a href="/reports" data-t="my_reports">My Reports</a>
+            </nav>
+        </div>
+    </header>
+    <main id="main-content" data-simple-offline>
+        <p class="so-container" role="status">Loading report form… / রিপোর্ট ফর্ম চালু হচ্ছে…</p>
+    </main>
+    <noscript>
+        <p class="so-container">Enable JavaScript to prepare offline reports.</p>
+        <p class="so-container">Durable offline recovery requires an earlier authenticated online visit in this browser profile.</p>
+        <p class="so-container" lang="bn">অফলাইন রিপোর্ট তৈরি করতে জাভাস্ক্রিপ্ট চালু করুন।</p>
+        <p class="so-container" lang="bn">স্থায়ী অফলাইন পুনরুদ্ধারের জন্য এই ব্রাউজার প্রোফাইলে আগে অনলাইনে লগইন করা প্রয়োজন।</p>
+    </noscript>
+    <footer class="so-footer"><div class="so-container">Truth Uncovered</div></footer>
+    <script type="module" src="/build/offline/pwa.js"></script>
+    <script type="module" src="/build/offline/simple.js"></script>
+</body>
+</html>

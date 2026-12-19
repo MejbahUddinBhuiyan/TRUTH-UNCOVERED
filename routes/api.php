@@ -1,6 +1,8 @@
-
 <?php
 
+use App\Http\Controllers\Api\V1\AnalyticsSummaryController;
+use App\Http\Controllers\Api\V1\BribeCalculatorController;
+use App\Http\Controllers\Api\V1\IncidentAnalyticsController;
 use App\Http\Controllers\Api\V1\OfflineDraftController;
 use App\Http\Controllers\Api\V1\PublicCaseController;
 use Illuminate\Support\Facades\DB;
@@ -56,6 +58,15 @@ Route::prefix('v1')
     });
 
 Route::prefix('v1/public')->group(function () {
+    Route::post('/analytics/summary', AnalyticsSummaryController::class)
+        ->middleware('throttle:analytics-summary');
+
+    Route::get('/analytics/bribe-average', BribeCalculatorController::class)
+        ->middleware('throttle:60,1');
+
+    Route::get('/analytics/incidents', IncidentAnalyticsController::class)
+        ->middleware('throttle:60,1');
+
     Route::get(
         '/reports',
         [PublicCaseController::class, 'index']
@@ -77,3 +88,15 @@ require __DIR__.'/trust_api.php';
 
 // Citizen Report Making module (Module 1, Member-4).
 require __DIR__.'/report_api.php';
+
+// Encrypted Evidence Vault module (Member-2).
+require __DIR__.'/evidence_api.php';
+
+// Anonymous Reporting and Verified Citizen Badge (Member-3).
+require __DIR__.'/verification_api.php';
+
+// Interactive Public Incident Heatmap.
+require __DIR__.'/heatmap_api.php';
+
+// Civic Points, Achievement Badges, and Optional Public Leaderboard.
+require __DIR__.'/civic_rewards_api.php';

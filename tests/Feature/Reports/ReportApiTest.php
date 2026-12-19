@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Reports;
 
+use App\Enums\CaseStage;
 use App\Enums\ReportCategory;
 use App\Enums\ReportStatus;
 use App\Models\Institution;
@@ -88,6 +89,9 @@ class ReportApiTest extends TestCase
 
         $reference = $submitResponse->json('data.reference');
         $this->assertMatchesRegularExpression('/^TU-REP-\d{4}-000001$/', $reference);
+        $submitted = Report::where('uuid', $uuid)->firstOrFail();
+        $this->assertSame(CaseStage::Received, $submitted->case_stage);
+        $this->assertSame(0, $submitted->case_stage_version);
 
         // 4. Duplicate submission must return 409 Conflict and preserve original reference.
         $this->postJson("/api/v1/reports/{$uuid}/submit")

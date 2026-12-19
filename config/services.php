@@ -2,6 +2,13 @@
 
 return [
 
+    'gemini' => [
+        'api_key' => env('GEMINI_API_KEY', ''),
+        'model' => env('GEMINI_MODEL', ''),
+        'timeout_seconds' => 12,
+        'cache_ttl_seconds' => 300,
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

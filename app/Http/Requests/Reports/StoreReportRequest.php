@@ -5,6 +5,7 @@ namespace App\Http\Requests\Reports;
 use App\Enums\IdentityDisplayMode;
 use App\Enums\ReportCategory;
 use App\Models\Institution;
+use App\Rules\BribeAmount;
 use App\Support\Bangladesh;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -51,12 +52,15 @@ class StoreReportRequest extends FormRequest
 
             // Prevent ordinary citizens from setting verification or approval states.
             'status' => ['prohibited'],
+            'case_stage' => ['prohibited'],
+            'case_stage_version' => ['prohibited'],
             'reference' => ['prohibited'],
             'submitted_at' => ['prohibited'],
             'user_id' => ['prohibited'],
 
             'title' => [$requiredOrNullable, 'string', $submitting ? 'min:5' : 'min:1', 'max:200'],
             'category' => [$requiredOrNullable, 'string', Rule::in(ReportCategory::values())],
+            'bribe_amount' => ['nullable', new BribeAmount($this->input('category'))],
             'description' => [$requiredOrNullable, 'string', $submitting ? 'min:20' : 'min:1', 'max:10000'],
 
             'incident_date' => [$requiredOrNullable, 'date_format:Y-m-d', 'before_or_equal:today'],

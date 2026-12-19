@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 
@@ -17,12 +16,44 @@
         content="Truth Uncovered — a privacy-focused civic reporting platform for Bangladesh."
     >
 
+    <!-- Progressive Web App metadata -->
+
+    <meta name="theme-color" content="#07655d">
+
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <meta
+        name="apple-mobile-web-app-status-bar-style"
+        content="default"
+    >
+
+    <link
+        rel="manifest"
+        href="{{ asset('manifest.webmanifest') }}"
+    >
+
+    <link
+        rel="icon"
+        type="image/png"
+        href="{{ asset('icons/icon-192.png') }}"
+    >
+
+    <link
+        rel="apple-touch-icon"
+        href="{{ asset('icons/icon-192.png') }}"
+    >
+
+    <!-- Existing Vite assets -->
+
     @if (
         file_exists(public_path('build/manifest.json')) ||
         file_exists(public_path('hot'))
     )
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
+    <link rel="stylesheet" href="{{ asset('notifications.css') }}">
 </head>
 
 <body class="min-h-screen bg-[#f5f9f6] font-sans text-[#102f3a]">
@@ -133,6 +164,18 @@
                     {{ __('ui.public_reports') }}
                 </a>
 
+                <a href="{{ route('analytics.index') }}" class="hover:text-[#07655d]" @if(request()->routeIs('analytics.index')) aria-current="page" @endif>
+                    {{ __('analytics.nav') }}
+                </a>
+
+                <a href="{{ route('heatmap.index') }}" class="hover:text-[#07655d]" @if(request()->routeIs('heatmap.index')) aria-current="page" @endif>
+                    {{ __('heatmap.nav') }}
+                </a>
+
+                <a href="{{ route('leaderboard.index') }}" class="hover:text-[#07655d]" @if(request()->routeIs('leaderboard.index')) aria-current="page" @endif>
+                    {{ __('civic_rewards.nav.leaderboard') }}
+                </a>
+
                 <a
                     href="{{ route('trust.dashboard') }}"
                     class="hover:text-[#07655d]"
@@ -154,6 +197,16 @@
                     >
                         {{ __('ui.my_reports') }}
                     </a>
+
+                    @if (! auth()->user()->isAdmin())
+                        <a
+                            href="{{ route('civic.contributions') }}"
+                            class="hover:text-[#07655d]"
+                            @if(request()->routeIs('civic.contributions')) aria-current="page" @endif
+                        >
+                            {{ __('civic_rewards.nav.my_contributions') }}
+                        </a>
+                    @endif
                 @endauth
 
             </nav>
@@ -222,7 +275,7 @@
                 @else
 
                     <a
-                        href="{{ route('dashboard') }}"
+                        href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}"
                         class="rounded-xl px-4 py-3 text-sm
                                font-bold text-[#07655d]
                                hover:bg-slate-100"
@@ -282,6 +335,18 @@
                         {{ __('ui.public_reports') }}
                     </a>
 
+                    <a href="{{ route('analytics.index') }}" @if(request()->routeIs('analytics.index')) aria-current="page" @endif>
+                        {{ __('analytics.nav') }}
+                    </a>
+
+                    <a href="{{ route('heatmap.index') }}" @if(request()->routeIs('heatmap.index')) aria-current="page" @endif>
+                        {{ __('heatmap.nav') }}
+                    </a>
+
+                    <a href="{{ route('leaderboard.index') }}" @if(request()->routeIs('leaderboard.index')) aria-current="page" @endif>
+                        {{ __('civic_rewards.nav.leaderboard') }}
+                    </a>
+
                     <a href="{{ route('trust.dashboard') }}">
                         {{ __('trust.nav') }}
                     </a>
@@ -294,6 +359,12 @@
                         <a href="{{ route('reports.index') }}">
                             {{ __('ui.my_reports') }}
                         </a>
+
+                        @if (! auth()->user()->isAdmin())
+                            <a href="{{ route('civic.contributions') }}" @if(request()->routeIs('civic.contributions')) aria-current="page" @endif>
+                                {{ __('civic_rewards.nav.my_contributions') }}
+                            </a>
+                        @endif
                     @endauth
 
                     <!-- Mobile language selector -->
@@ -308,6 +379,7 @@
                             type="submit"
                             name="locale"
                             value="en"
+                            aria-pressed="{{ app()->getLocale() === 'en' ? 'true' : 'false' }}"
                             class="flex-1 rounded-lg px-3 py-2
                                    text-center font-bold
                                    {{ app()->getLocale() === 'en'
@@ -321,6 +393,7 @@
                             type="submit"
                             name="locale"
                             value="bn"
+                            aria-pressed="{{ app()->getLocale() === 'bn' ? 'true' : 'false' }}"
                             class="flex-1 rounded-lg px-3 py-2
                                    text-center font-bold
                                    {{ app()->getLocale() === 'bn'
@@ -354,10 +427,10 @@
                     @else
 
                         <a
-                            href="{{ route('dashboard') }}"
+                            href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}"
                             class="font-bold text-[#07655d]"
                         >
-                            {{ __('ui.dashboard') }}
+                            {{ auth()->user()->isAdmin() ? __('ui.admin_dashboard') : __('ui.dashboard') }}
                         </a>
 
                         <form
@@ -431,5 +504,7 @@
         </div>
     </footer>
 
+    @include('partials.toast-flash')
+    @include('cases._messages')
 </body>
 </html>

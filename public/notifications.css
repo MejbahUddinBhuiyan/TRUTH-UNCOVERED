@@ -1,0 +1,9 @@
+.tu-toast-region { position: fixed; z-index: 9999; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); width: min(390px, calc(100vw - 32px)); display: grid; gap: 10px; pointer-events: none; max-height: 60dvh; overflow: auto; box-sizing: border-box; }
+.tu-toast { pointer-events: auto; display: flex; align-items: flex-start; gap: 12px; box-sizing: border-box; padding: 14px; border: 1px solid #dce7e4; border-inline-start: 5px solid #07655d; border-radius: 12px; background: #fff; color: #102f3a; box-shadow: 0 8px 28px #102f3a24; font: 14px/1.5 system-ui, sans-serif; overflow-wrap: anywhere; }
+.tu-toast--error { border-inline-start-color: #b91c1c; }
+.tu-toast--progress, .tu-toast--info { border-inline-start-color: #526873; }
+.tu-toast-content { min-width: 0; flex: 1; }
+.tu-toast-content p { margin: 4px 0 0; white-space: pre-line; }
+.tu-toast-close { flex: 0 0 32px; min-height: 32px; padding: 0; border: 1px solid #dce7e4; border-radius: 8px; background: #fff; color: #102f3a; font: 22px/1 system-ui; cursor: pointer; }
+.tu-toast-close:focus-visible { outline: 2px solid #07655d; outline-offset: 2px; }
+@media (max-width: 480px) { .tu-toast-region { top: max(10px, env(safe-area-inset-top)); right: 10px; left: 10px; width: auto; } }

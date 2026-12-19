@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CaseStage;
 use App\Enums\IdentityDisplayMode;
 use App\Enums\ReportCategory;
 use App\Enums\ReportStatus;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
@@ -24,6 +26,7 @@ class Report extends Model
         'institution_name',
         'title',
         'category',
+        'bribe_amount',
         'description',
         'incident_date',
         'incident_time',
@@ -36,11 +39,17 @@ class Report extends Model
         'client_draft_uuid',
     ];
 
+    // Monetary input has no public or aggregate authorization in this part.
+    protected $hidden = ['bribe_amount'];
+
     protected function casts(): array
     {
         return [
             'category' => ReportCategory::class,
+            'bribe_amount' => 'decimal:2',
             'status' => ReportStatus::class,
+            'case_stage' => CaseStage::class,
+            'case_stage_version' => 'integer',
             'identity_preference' => IdentityDisplayMode::class,
             'incident_date' => 'date',
             'submitted_at' => 'datetime',
@@ -89,6 +98,36 @@ class Report extends Model
         return $this->hasMany(ReportStatusHistory::class)
             ->orderBy('created_at')
             ->orderBy('id');
+    }
+
+    public function evidenceItems(): HasMany
+    {
+        return $this->hasMany(EvidenceItem::class);
+    }
+
+    public function followUps(): HasMany
+    {
+        return $this->hasMany(ReportFollowUp::class)->orderBy('submitted_at')->orderBy('id');
+    }
+
+    /** Historical workflow values are projected without rewriting old records. */
+    public function effectiveCaseStage(): ?CaseStage
+    {
+        if ($this->isDraft()) {
+            return null;
+        }
+
+        return $this->case_stage ?? CaseStage::fromReportStatus($this->status);
+    }
+
+    public function publicationReview(): HasOne
+    {
+        return $this->hasOne(PublicationReview::class);
+    }
+
+    public function publicSummary(): HasOne
+    {
+        return $this->hasOne(PublicCaseSummary::class, 'reference', 'reference');
     }
 
     public function isDraft(): bool

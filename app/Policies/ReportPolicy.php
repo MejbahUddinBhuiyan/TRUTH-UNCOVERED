@@ -48,4 +48,25 @@ class ReportPolicy
     {
         return $report->user_id === $user->id;
     }
+
+    public function viewCase(User $user, Report $report): bool
+    {
+        return ! $user->isAdmin() && $report->user_id === $user->id && ! $report->isDraft();
+    }
+
+    public function reviewCase(User $user, Report $report): bool
+    {
+        return $user->isAdmin() && ! $report->isDraft();
+    }
+
+    public function updateCaseStage(User $user, Report $report): bool
+    {
+        return $this->reviewCase($user, $report);
+    }
+
+    /** State checks belong to the locked service so terminal retries stay idempotent. */
+    public function submitFollowUp(User $user, Report $report): bool
+    {
+        return ! $user->isAdmin() && $report->user_id === $user->id;
+    }
 }

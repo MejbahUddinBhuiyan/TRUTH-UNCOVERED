@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Offline Dashboard Tests</title>
+
+    <link
+        rel="icon"
+        href="/public/icons/icon-192.png"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/public/offline-report.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/public/offline-dashboard.css"
+    >
+
+    <style>
+        body {
+            padding: 24px;
+            font: 14px system-ui, sans-serif;
+            background: #f5f9f6;
+            color: #102f3a;
+        }
+
+        main {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        pre {
+            padding: 24px;
+            background: white;
+            border-radius: 14px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <main>
+
+        <h1>Offline dashboard tests</h1>
+
+        <p>
+            Development-only tests using fictional
+            report metadata.
+        </p>
+
+        <pre id="output" aria-live="polite">Running…</pre>
+
+        <section
+            id="fixture"
+            class="tu-offline-panel"
+        ></section>
+
+    </main>
+
+    <script type="module">
+
+        import {
+            createDraftDashboard
+        } from '../../resources/js/offline/dashboard.js';
+
+        const host =
+            document.getElementById('fixture');
+
+        const output =
+            document.getElementById('output');
+
+        const calls = [];
+
+        let passed = 0;
+        let failed = 0;
+
+        output.textContent = '';
+
+        const englishLabels = {
+            categories: {
+                hazard: 'Hazard',
+                harassment: 'Harassment',
+            },
+
+            division_names: {
+                Dhaka: 'Dhaka',
+            },
+
+            district_names: {
+                Dhaka: 'Dhaka',
+                Gazipur: 'Gazipur',
+            },
+        };
+
+        const banglaLabels = {
+            categories: {
+                hazard: 'ঝুঁকি',
+                harassment: 'হয়রানি',
+            },
+
+            division_names: {
+                Dhaka: 'ঢাকা',
+            },
+
+            district_names: {
+                Dhaka: 'ঢাকা',
+                Gazipur: 'গাজীপুর',
+            },
+        };
+
+        const drafts = [
+            {
+                id: 'draft-a',
+
+                version: 2,
+
+                payload: {
+                    title: 'Fictional road hazard',
+                    description: 'Synthetic road report',
+                    category: 'hazard',
+                    division: 'Dhaka',
+                    district: 'Dhaka',
+                },
+
+                updatedAt: '2026-12-11T12:00:00Z',
+
+                files: [
+                    {
+                        name: 'example.png',
+                        type: 'image/png',
+                        size: 1024,
+                    },
+                ],
+            },
+
+            {
+                id: 'draft-b',
+
+                version: 1,
+
+                payload: {
+                    title: 'Fictional harassment report',
+                    description: 'Synthetic incident',
+                    category: 'harassment',
+                    division: 'Dhaka',
+                    district: 'Gazipur',
+                },
+
+                updatedAt: '2026-12-10T12:00:00Z',
+
+                files: [],
+            },
+
+            {
+                id: 'draft-c',
+
+                version: 1,
+
+                payload: {
+                    title: 'Fictional school hazard',
+                    description: 'Synthetic school report',
+                    category: 'hazard',
+                    division: 'Dhaka',
+                    district: 'Dhaka',
+                },
+
+                updatedAt: '2026-12-09T12:00:00Z',
+
+                files: [
+                    {
+                        name: 'example.pdf',
+                        type: 'application/pdf',
+                        size: 2048,
+                    },
+
+                    {
+                        name: 'another.png',
+                        type: 'image/png',
+                        size: 512,
+                    },
+                ],
+            },
+        ];
+
+        const dashboard = createDraftDashboard(
+            host,
+            {
+                onOpen(id) {
+                    calls.push(['open', id]);
+                },
+
+                onNew() {
+                    calls.push(['new']);
+                },
+
+                onPreview(id) {
+                    calls.push(['preview', id]);
+                },
+
+                onDelete(id, version) {
+                    calls.push([
+                        'delete',
+                        id,
+                        version,
+                    ]);
+                },
+            },
+        );
+
+        function assert(
+            condition,
+            message = 'Assertion failed'
+        ) {
+            if (!condition) {
+                throw new Error(message);
+            }
+        }
+
+        async function test(name, action) {
+            try {
+                await action();
+
+                passed++;
+
+                output.textContent +=
+                    `PASS — ${name}\n`;
+
+            } catch (reason) {
+                failed++;
+
+                output.textContent +=
+                    `FAIL — ${name}: ${
+                        reason.message
+                    }\n`;
+            }
+        }
+
+        const find = (selector) =>
+            host.querySelector(selector);
+
+        function cards() {
+            return Array.from(
+                host.querySelectorAll(
+                    '[data-draft-id]'
+                )
+            );
+        }
+
+        function change(selector, value) {
+            const input = find(selector);
+
+            input.value = value;
+
+            input.dispatchEvent(
+                new Event(
+                    input.tagName === 'INPUT'
+                        ? 'input'
+                        : 'change',
+
+                    { bubbles: true }
+                )
+            );
+        }
+
+        function reset() {
+            find('[data-action="reset"]').click();
+        }
+
+        dashboard.setState({
+            language: 'en',
+            unlocked: true,
+            busy: false,
+            activeId: null,
+            labels: englishLabels,
+        });
+
+        dashboard.setDrafts(drafts);
+
+        /*
+        | Test 1 — Dashboard statistics
+        */
+
+        await test(
+            'Render three drafts and correct attachment totals',
+            () => {
+                assert(cards().length === 3);
+
+                assert(
+                    find('[data-stat="total"]')
+                        .textContent === '3'
+                );
+
+                assert(
+                    find('[data-stat="local"]')
+                        .textContent === '3'
+                );
+
+                assert(
+                    find('[data-stat="attachments"]')
+                        .textContent === '3'
+                );
+            }
+        );
+
+        /*
+        | Test 2 — Search
+        */
+
+        await test(
+            'Live title and description search',
+            () => {
+                change(
+                    '[data-dd-search]',
+                    'road'
+                );
+
+                assert(cards().length === 1);
+
+                assert(
+                    cards()[0].dataset.draftId ===
+                        'draft-a'
+                );
+
+                reset();
+            }
+        );
+
+        /*
+        | Test 3 — Category filter
+        */
+
+        await test(
+            'Filter by category',
+            () => {
+                change(
+                    '[data-dd-category]',
+                    'hazard'
+                );
+
+                assert(cards().length === 2);
+
+                reset();
+            }
+        );
+
+        /*
+        | Test 4 — Evidence filter
+        */
+
+        await test(
+            'Filter drafts with and without evidence',
+            () => {
+                change(
+                    '[data-dd-evidence]',
+                    'with'
+                );
+
+                assert(cards().length === 2);
+
+                change(
+                    '[data-dd-evidence]',
+                    'without'
+                );
+
+                assert(cards().length === 1);
+
+                assert(
+                    cards()[0].dataset.draftId ===
+                        'draft-b'
+                );
+
+                assert(
+                    cards()[0].querySelector(
+                        '[data-action="preview"]'
+                    ).disabled
+                );
+
+                reset();
+            }
+        );
+
+        /*
+        | Test 5 — Sorting
+        */
+
+        await test(
+            'Newest and oldest sorting',
+            () => {
+                change(
+                    '[data-dd-sort]',
+                    'oldest'
+                );
+
+                assert(
+                    cards()[0].dataset.draftId ===
+                        'draft-c'
+                );
+
+                change(
+                    '[data-dd-sort]',
+                    'newest'
+                );
+
+                assert(
+                    cards()[0].dataset.draftId ===
+                        'draft-a'
+                );
+
+                reset();
+            }
+        );
+
+        /*
+        | Test 6 — Empty search results
+        */
+
+        await test(
+            'No results and reset filters',
+            () => {
+                change(
+                    '[data-dd-search]',
+                    'no-matching-record-xyz'
+                );
+
+                assert(cards().length === 0);
+
+                assert(
+                    Boolean(
+                        find('.tu-dd-empty')
+                    )
+                );
+
+                reset();
+
+                assert(cards().length === 3);
+            }
+        );
+
+        /*
+        | Test 7 — Language switching
+        */
+
+        await test(
+            'Bangla translation preserves original report text and filters',
+            () => {
+                change(
+                    '[data-dd-category]',
+                    'hazard'
+                );
+
+                dashboard.setState({
+                    language: 'bn',
+                    labels: banglaLabels,
+                });
+
+                assert(
+                    find('[data-dd-t="heading"]')
+                        .textContent ===
+                        'আমার অফলাইন খসড়া'
+                );
+
+                assert(
+                    find('[data-dd-category]')
+                        .value === 'hazard'
+                );
+
+                assert(cards().length === 2);
+
+                assert(
+                    cards()[0].querySelector(
+                        '.tu-dd-title'
+                    ).textContent ===
+                        'Fictional road hazard'
+                );
+
+                dashboard.setState({
+                    language: 'en',
+                    labels: englishLabels,
+                });
+
+                reset();
+            }
+        );
+
+        /*
+        | Test 8 — Action callbacks
+        */
+
+        await test(
+            'Edit, preview, delete and new-draft callbacks',
+            () => {
+                calls.length = 0;
+
+                const card = cards()[0];
+
+                card.querySelector(
+                    '[data-action="edit"]'
+                ).click();
+
+                card.querySelector(
+                    '[data-action="preview"]'
+                ).click();
+
+                card.querySelector(
+                    '[data-action="delete"]'
+                ).click();
+
+                find(
+                    '[data-action="new"]'
+                ).click();
+
+                assert(
+                    JSON.stringify(calls) ===
+                    JSON.stringify([
+                        ['open', 'draft-a'],
+                        ['preview', 'draft-a'],
+                        ['delete', 'draft-a', 2],
+                        ['new'],
+                    ])
+                );
+            }
+        );
+
+        /*
+        | Test 9 — User text is not executed as HTML
+        */
+
+        await test(
+            'Render report titles safely as plain text',
+            () => {
+                const unsafeText =
+                    '<img src=x onerror=alert(1)>';
+
+                dashboard.setDrafts([
+                    {
+                        ...drafts[0],
+
+                        payload: {
+                            ...drafts[0].payload,
+
+                            title: unsafeText,
+                        },
+                    },
+                ]);
+
+                assert(
+                    cards()[0].querySelector(
+                        '.tu-dd-title'
+                    ).textContent === unsafeText
+                );
+
+                assert(
+                    cards()[0].querySelector(
+                        'img'
+                    ) === null
+                );
+
+                dashboard.setDrafts(drafts);
+            }
+        );
+
+        /*
+        | Prepare a tiny fictional PNG file.
+        */
+
+        const pngBytes = Uint8Array.from(
+            atob(
+                'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf0YAAAAASUVORK5CYII='
+            ),
+
+            (character) =>
+                character.charCodeAt(0)
+        );
+
+        const imageFile = new File(
+            [pngBytes],
+
+            'example.png',
+
+            { type: 'image/png' }
+        );
+
+        const pdfFile = new File(
+            ['Synthetic PDF metadata test'],
+
+            'example.pdf',
+
+            { type: 'application/pdf' }
+        );
+
+        const previewDraft = {
+            ...drafts[0],
+
+            files: [
+                imageFile,
+                pdfFile,
+            ],
+        };
+
+        /*
+        | Test 10 — Local evidence preview
+        */
+
+        await test(
+            'Local image preview and PDF embedding restriction',
+            async () => {
+                dashboard.showPreview(
+                    previewDraft
+                );
+
+                const preview =
+                    find('[data-dd-preview]');
+
+                assert(!preview.hidden);
+
+                assert(
+                    preview.querySelectorAll(
+                        '[data-action="preview-file"]'
+                    ).length === 1
+                );
+
+                preview.querySelector(
+                    '[data-action="preview-file"]'
+                ).click();
+
+                const image =
+                    preview.querySelector('img');
+
+                assert(Boolean(image));
+
+                assert(
+                    image.src.startsWith('blob:')
+                );
+
+                const response = await fetch(
+                    image.src
+                );
+
+                assert(response.ok);
+
+                assert(
+                    (await response.arrayBuffer())
+                        .byteLength === imageFile.size
+                );
+
+                assert(
+                    preview.querySelector(
+                        'iframe, object, embed'
+                    ) === null
+                );
+
+                dashboard.closePreview();
+            }
+        );
+
+        /*
+        | Test 11 — Busy controls
+        */
+
+        await test(
+            'Disable dashboard controls during operations',
+            () => {
+                dashboard.setState({
+                    busy: true,
+                });
+
+                assert(
+                    find('[data-dd-search]')
+                        .disabled
+                );
+
+                assert(
+                    cards()[0].querySelector(
+                        '[data-action="delete"]'
+                    ).disabled
+                );
+
+                dashboard.setState({
+                    busy: false,
+                });
+
+                assert(
+                    !find('[data-dd-search]')
+                        .disabled
+                );
+            }
+        );
+
+        /*
+        | Test 12 — Lock clears private content
+        */
+
+        await test(
+            'Vault lock clears draft cards, searches and evidence preview',
+            () => {
+                change(
+                    '[data-dd-search]',
+                    'road'
+                );
+
+                dashboard.showPreview(
+                    previewDraft
+                );
+
+                find(
+                    '[data-action="preview-file"]'
+                ).click();
+
+                dashboard.setState({
+                    unlocked: false,
+                });
+
+                assert(host.hidden);
+
+                assert(cards().length === 0);
+
+                assert(
+                    find('[data-dd-search]')
+                        .value === ''
+                );
+
+                assert(
+                    find('[data-dd-preview]')
+                        .hidden
+                );
+
+                assert(
+                    find('[data-dd-preview]')
+                        .childElementCount === 0
+                );
+
+                assert(
+                    !host.textContent.includes(
+                        'Fictional road hazard'
+                    )
+                );
+
+                dashboard.setState({
+                    unlocked: true,
+                });
+
+                assert(cards().length === 0);
+            }
+        );
+
+        /*
+        | Final output
+        */
+
+        output.textContent +=
+            `\nTests: ${passed} passed, ${failed} failed\n`;
+
+        document.title = failed
+            ? 'FAIL — Offline Dashboard'
+            : 'PASS — Offline Dashboard';
+
+        dashboard.setDrafts(drafts);
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,237 @@
+{
+  "info": {
+    "name": "Truth Uncovered - Duplicate AI Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Fictional data only. Set internal_key in the environment; never commit real keys."
+  },
+  "item": [
+    {
+      "name": "GET /health (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /ready (200 ready / 503 loading)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/ready",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "ready"
+          ]
+        }
+      }
+    },
+    {
+      "name": "POST /similarity - no key (401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/similarity",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "similarity"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text_a\": \"a pothole\",\n  \"text_b\": \"a damaged road\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /similarity (200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Internal-Key",
+            "value": "{{internal_key}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/similarity",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "similarity"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text_a\": \"A large pothole near the fictional central market has caused several road accidents.\",\n  \"text_b\": \"Vehicles are having accidents because of a damaged road beside the fictional market.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /detect A vs B,C (200: B ranked first)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Internal-Key",
+            "value": "{{internal_key}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/duplicates/detect",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "duplicates",
+            "detect"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"report\": {\n    \"id\": 1,\n    \"title\": \"Road damage near fictional market\",\n    \"description\": \"A large pothole near the fictional central market has caused several road accidents.\",\n    \"category\": \"Hazard\",\n    \"incident_date\": \"2026-12-11\",\n    \"incident_time\": \"10:30\",\n    \"latitude\": 23.8103,\n    \"longitude\": 90.4125,\n    \"division\": \"Dhaka\",\n    \"district\": \"Dhaka\",\n    \"upazila_or_location\": \"Fictional Market Area\"\n  },\n  \"candidates\": [\n    {\n      \"id\": 2,\n      \"title\": \"Dangerous pothole beside market\",\n      \"description\": \"Vehicles are having accidents because of a damaged road beside the fictional market.\",\n      \"category\": \"Hazard\",\n      \"incident_date\": \"2026-12-11\",\n      \"incident_time\": \"10:30\",\n      \"latitude\": 23.8103,\n      \"longitude\": 90.4125,\n      \"division\": \"Dhaka\",\n      \"district\": \"Dhaka\",\n      \"upazila_or_location\": \"Fictional Market Area\"\n    },\n    {\n      \"id\": 3,\n      \"title\": \"Fictional clerk asked for a bribe\",\n      \"description\": \"A clerk at a fictional city office demanded cash to approve a trade licence.\",\n      \"category\": \"Bribery\",\n      \"incident_date\": \"2026-12-11\",\n      \"incident_time\": \"10:30\",\n      \"latitude\": 22.3569,\n      \"longitude\": 91.7832,\n      \"division\": \"Chattogram\",\n      \"district\": \"Chattogram\",\n      \"upazila_or_location\": \"Fictional Market Area\"\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /detect invalid latitude (422, no echo)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Internal-Key",
+            "value": "{{internal_key}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/duplicates/detect",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "duplicates",
+            "detect"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"report\": {\n    \"id\": 1,\n    \"title\": \"Road damage near fictional market\",\n    \"description\": \"A large pothole near the fictional central market has caused several road accidents.\",\n    \"category\": \"Hazard\",\n    \"incident_date\": \"2026-12-11\",\n    \"incident_time\": \"10:30\",\n    \"latitude\": 999,\n    \"longitude\": 90.4125,\n    \"division\": \"Dhaka\",\n    \"district\": \"Dhaka\",\n    \"upazila_or_location\": \"Fictional Market Area\"\n  },\n  \"candidates\": []\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /detect missing GPS (200, null location)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Internal-Key",
+            "value": "{{internal_key}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/duplicates/detect",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "duplicates",
+            "detect"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"report\": {\n    \"id\": 1,\n    \"title\": \"Road damage near fictional market\",\n    \"description\": \"A large pothole near the fictional central market has caused several road accidents.\",\n    \"category\": \"Hazard\",\n    \"incident_date\": \"2026-12-11\",\n    \"incident_time\": \"10:30\",\n    \"latitude\": null,\n    \"longitude\": null,\n    \"division\": \"Dhaka\",\n    \"district\": \"Dhaka\",\n    \"upazila_or_location\": \"Fictional Market Area\"\n  },\n  \"candidates\": [\n    {\n      \"id\": 2,\n      \"title\": \"Dangerous pothole beside market\",\n      \"description\": \"Vehicles are having accidents because of a damaged road beside the fictional market.\",\n      \"category\": \"Hazard\",\n      \"incident_date\": \"2026-12-11\",\n      \"incident_time\": \"10:30\",\n      \"latitude\": null,\n      \"longitude\": null,\n      \"division\": \"Dhaka\",\n      \"district\": \"Dhaka\",\n      \"upazila_or_location\": \"Fictional Market Area\"\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /detect Bangla vs English (200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Internal-Key",
+            "value": "{{internal_key}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/duplicates/detect",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "duplicates",
+            "detect"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"report\": {\n    \"id\": 1,\n    \"title\": \"Road damage near fictional market\",\n    \"description\": \"A large pothole near the fictional central market has caused several road accidents.\",\n    \"category\": \"Hazard\",\n    \"incident_date\": \"2026-12-11\",\n    \"incident_time\": \"10:30\",\n    \"latitude\": 23.8103,\n    \"longitude\": 90.4125,\n    \"division\": \"Dhaka\",\n    \"district\": \"Dhaka\",\n    \"upazila_or_location\": \"Fictional Market Area\"\n  },\n  \"candidates\": [\n    {\n      \"id\": 4,\n      \"title\": \"বাজারের পাশে বিপজ্জনক রাস্তা\",\n      \"description\": \"বাজারের পাশের ভাঙা রাস্তার কারণে গাড়ি দুর্ঘটনায় পড়ছে।\",\n      \"category\": \"Hazard\",\n      \"incident_date\": \"2026-12-11\",\n      \"incident_time\": \"10:30\",\n      \"latitude\": 23.8103,\n      \"longitude\": 90.4125,\n      \"division\": \"Dhaka\",\n      \"district\": \"Dhaka\",\n      \"upazila_or_location\": \"Fictional Market Area\"\n    }\n  ]\n}"
+        }
+      }
+    }
+  ]
+}

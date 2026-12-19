@@ -101,6 +101,14 @@ class OfflineDraftController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            if ($draft->report_id !== null) {
+                return [
+                    'result' => 'conflict',
+                    'message' => __('offline.errors.MANAGED_DRAFT'),
+                    'draft' => $draft,
+                ];
+            }
+
             if ($draft->submitted_at !== null) {
                 return [
                     'result' => 'conflict',
@@ -230,6 +238,10 @@ class OfflineDraftController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            if ($draft->report_id !== null) {
+                return response()->json(['message' => __('offline.errors.MANAGED_DRAFT')], 409);
+            }
+
             if ($draft->submitted_at !== null) {
                 return response()->json([
                     'message' => 'Submitted drafts cannot be edited.',
@@ -295,6 +307,10 @@ class OfflineDraftController extends Controller
                 ->where('client_uuid', $clientUuid)
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            if ($draft->report_id !== null) {
+                return response()->json(['message' => __('offline.errors.MANAGED_DRAFT')], 409);
+            }
 
             if ($draft->submitted_at !== null) {
                 return response()->json([
