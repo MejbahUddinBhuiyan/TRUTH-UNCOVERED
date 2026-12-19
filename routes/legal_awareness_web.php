@@ -1,0 +1,34 @@
+<?php
+
+use App\Http\Controllers\Admin\ArticleCategoryController;
+use App\Http\Controllers\Admin\ContributorApprovalController;
+use App\Http\Controllers\Admin\LegalArticleAdminController;
+use App\Http\Controllers\Admin\TopicController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(['auth', 'admin'])
+    ->prefix('admin/legal-awareness')
+    ->name('admin.legal-awareness.')
+    ->group(function (): void {
+        Route::get('/articles', [LegalArticleAdminController::class, 'index'])->name('articles.index');
+
+        Route::get('/contributors', [ContributorApprovalController::class, 'index'])->name('contributors.index');
+        Route::post('/contributors/{user}/approve', [ContributorApprovalController::class, 'approve'])
+            ->whereNumber('user')->middleware('throttle:20,1')->name('contributors.approve');
+        Route::post('/contributors/{user}/revoke', [ContributorApprovalController::class, 'revoke'])
+            ->whereNumber('user')->middleware('throttle:20,1')->name('contributors.revoke');
+
+        Route::get('/categories', [ArticleCategoryController::class, 'index'])->name('categories.index');
+        Route::post('/categories', [ArticleCategoryController::class, 'store'])->middleware('throttle:20,1')->name('categories.store');
+        Route::put('/categories/{category}', [ArticleCategoryController::class, 'update'])->whereNumber('category')
+            ->middleware('throttle:20,1')->name('categories.update');
+        Route::delete('/categories/{category}', [ArticleCategoryController::class, 'destroy'])->whereNumber('category')
+            ->middleware('throttle:20,1')->name('categories.destroy');
+
+        Route::get('/topics', [TopicController::class, 'index'])->name('topics.index');
+        Route::post('/topics', [TopicController::class, 'store'])->middleware('throttle:20,1')->name('topics.store');
+        Route::put('/topics/{topic}', [TopicController::class, 'update'])->whereNumber('topic')
+            ->middleware('throttle:20,1')->name('topics.update');
+        Route::delete('/topics/{topic}', [TopicController::class, 'destroy'])->whereNumber('topic')
+            ->middleware('throttle:20,1')->name('topics.destroy');
+    });

@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\Article;
+use App\Policies\ArticlePolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -22,6 +25,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::policy(Article::class, ArticlePolicy::class);
+
         RateLimiter::for('analytics-summary', fn (Request $request) => [
             Limit::perMinute(3)->by('ip:'.$request->ip()),
             Limit::perMinute(20)->by('global'),

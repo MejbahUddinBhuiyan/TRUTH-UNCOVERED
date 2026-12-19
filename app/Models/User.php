@@ -125,6 +125,16 @@ class User extends Authenticatable
         return $this->hasMany(ContributorApproval::class);
     }
 
+    public function activeContributorApproval(): HasOne
+    {
+        return $this->hasOne(ContributorApproval::class)->whereNull('revoked_at')->latestOfMany('approved_at');
+    }
+
+    public function isApprovedContributor(): bool
+    {
+        return ! $this->isAdmin() && $this->contributorApprovals()->whereNull('revoked_at')->exists();
+    }
+
     public function articleNotificationDeliveries(): HasMany
     {
         return $this->hasMany(ArticleNotificationDelivery::class);

@@ -49,6 +49,7 @@
                         ['admin.organizations.index', 'admin.organizations.*', 'multi_admin.nav.organizations'],
                         ['admin.email-notifications.index', 'admin.email-notifications.*', 'multi_admin.nav.emails'],
                         ['admin.impact-stories.index', 'admin.impact-stories.*', 'impact.nav'],
+                        ['admin.legal-awareness.articles.index', 'admin.legal-awareness.*', 'legal.admin.nav'],
                         ['duplicates.index', 'duplicates.*', 'duplicates.nav'],
                         ['admin.audit.index', 'admin.audit.*', 'admin.audit.title'],
                     ] as [$destination, $pattern, $label])
