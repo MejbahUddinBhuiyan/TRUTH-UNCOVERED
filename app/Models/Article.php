@@ -23,6 +23,7 @@ class Article extends Model
     protected $fillable = [
         'article_category_id',
         'author_id',
+        'submission_key',
         'slug',
         'status',
         'title_en',
@@ -42,6 +43,7 @@ class Article extends Model
             'sources_en' => 'array',
             'sources_bn' => 'array',
             'published_at' => 'datetime',
+            'version' => 'integer',
         ];
     }
 

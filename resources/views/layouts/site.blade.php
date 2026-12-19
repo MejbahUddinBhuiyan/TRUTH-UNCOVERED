@@ -184,6 +184,14 @@
                 </a>
 
                 <a
+                    href="{{ route('legal.public.index') }}"
+                    class="hover:text-[#07655d]"
+                    @if(request()->routeIs('legal.public.*')) aria-current="page" @endif
+                >
+                    {{ __('legal.public.nav') }}
+                </a>
+
+                <a
                     href="{{ route('trust.dashboard') }}"
                     class="hover:text-[#07655d]"
                 >
@@ -191,6 +199,15 @@
                 </a>
 
                 @auth
+                    @if (auth()->user()->isApprovedContributor())
+                        <a
+                            href="{{ route('legal.contributor.articles.index') }}"
+                            class="hover:text-[#07655d]"
+                        >
+                            {{ __('legal.contributor.dashboard') }}
+                        </a>
+                    @endif
+
                     <a
                         href="{{ route('reports.create') }}"
                         class="hover:text-[#07655d]"
@@ -340,11 +357,21 @@
                         {{ __('impact.nav_public') }}
                     </a>
 
+                    <a href="{{ route('legal.public.index') }}" @if(request()->routeIs('legal.public.*')) aria-current="page" @endif>
+                        {{ __('legal.public.nav') }}
+                    </a>
+
                     <a href="{{ route('trust.dashboard') }}">
                         {{ __('trust.nav') }}
                     </a>
 
                     @auth
+                        @if (auth()->user()->isApprovedContributor())
+                            <a href="{{ route('legal.contributor.articles.index') }}">
+                                {{ __('legal.contributor.dashboard') }}
+                            </a>
+                        @endif
+
                         <a href="{{ route('reports.create') }}">
                             {{ __('ui.report_incident') }}
                         </a>

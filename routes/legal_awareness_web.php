@@ -4,7 +4,30 @@ use App\Http\Controllers\Admin\ArticleCategoryController;
 use App\Http\Controllers\Admin\ContributorApprovalController;
 use App\Http\Controllers\Admin\LegalArticleAdminController;
 use App\Http\Controllers\Admin\TopicController;
+use App\Http\Controllers\LegalAwareness\ContributorArticleController;
+use App\Http\Controllers\LegalAwareness\PublicLegalArticleController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/know-your-rights', [PublicLegalArticleController::class, 'index'])->name('legal.public.index');
+Route::get('/know-your-rights/{slug}', [PublicLegalArticleController::class, 'show'])
+    ->where('slug', '[^/]{1,190}')
+    ->name('legal.public.show');
+
+Route::middleware('auth')
+    ->prefix('contributor/articles')
+    ->name('legal.contributor.articles.')
+    ->group(function (): void {
+        Route::get('/', [ContributorArticleController::class, 'index'])->name('index');
+        Route::get('/create', [ContributorArticleController::class, 'create'])->name('create');
+        Route::post('/', [ContributorArticleController::class, 'store'])->middleware('throttle:20,1')->name('store');
+        Route::get('/{article}/edit', [ContributorArticleController::class, 'edit'])->whereNumber('article')->name('edit');
+        Route::put('/{article}', [ContributorArticleController::class, 'update'])->whereNumber('article')->middleware('throttle:20,1')->name('update');
+        Route::get('/{article}/preview', [ContributorArticleController::class, 'preview'])->whereNumber('article')->name('preview');
+        foreach (['publish', 'unpublish', 'archive'] as $action) {
+            Route::post('/{article}/'.$action, [ContributorArticleController::class, $action])
+                ->whereNumber('article')->middleware('throttle:20,1')->name($action);
+        }
+    });
 
 Route::middleware(['auth', 'admin'])
     ->prefix('admin/legal-awareness')

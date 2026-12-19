@@ -6,8 +6,13 @@
 @php $input = 'w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[#07655d] focus:outline-none focus:ring-2 focus:ring-[#07655d]/30'; @endphp
 <div class="space-y-6">
     <header>
-        <h1 class="text-3xl font-extrabold">{{ __('legal.admin.articles.title') }}</h1>
-        <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600">{{ __('legal.admin.articles.subtitle') }}</p>
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-extrabold">{{ __('legal.admin.articles.title') }}</h1>
+                <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600">{{ __('legal.admin.articles.subtitle') }}</p>
+            </div>
+            <a href="{{ route('legal.contributor.articles.create') }}" class="inline-flex min-h-11 items-center rounded-xl bg-[#07655d] px-5 py-3 text-sm font-bold text-white hover:bg-[#054e48]">{{ __('legal.editor.create') }}</a>
+        </div>
     </header>
 
     @if (session('success'))<p role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-800">{{ session('success') }}</p>@endif
@@ -78,7 +83,10 @@
                             </div>
                         @endif
                     </div>
-                    <span class="w-fit rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold">{{ __('legal.status.'.$article->status) }}</span>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="w-fit rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold">{{ __('legal.status.'.$article->status) }}</span>
+                        <a href="{{ route('legal.contributor.articles.edit', $article) }}" class="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold hover:bg-slate-50">{{ __('legal.editor.edit') }}</a>
+                    </div>
                 </li>
             @empty
                 <li class="p-8 text-center"><p class="font-bold">{{ __('legal.admin.articles.empty') }}</p></li>
