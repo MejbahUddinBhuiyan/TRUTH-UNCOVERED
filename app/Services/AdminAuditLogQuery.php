@@ -18,6 +18,9 @@ use stdClass;
 class AdminAuditLogQuery
 {
     public const ACTIONS = [
+        'civic_points.follow_up_approved', 'civic_points.follow_up_invalidated',
+        'civic_points.contribution_approved', 'civic_points.reward_reversed',
+        'civic_points.adjusted',
         'report.review_started', 'report.review_resumed', 'report.needs_info',
         'report.verified', 'report.rejected', 'report.action_taken', 'report.closed',
         'case.stage_changed',

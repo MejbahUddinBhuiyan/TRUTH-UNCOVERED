@@ -151,8 +151,37 @@
                     <summary class="min-h-11 cursor-pointer break-words py-3 font-semibold leading-7 focus:outline-none focus:ring-2 focus:ring-[#07655d]">
                         <time datetime="{{ $followUp['submitted_at'] }}">{{ $caseDate($followUp['submitted_at']) }}</time>
                         @if (filled($followUp['citizen']['name'] ?? null))<span class="block text-sm text-slate-600">{{ __('cases.ui.citizen') }}: {{ $followUp['citizen']['name'] }}</span>@endif
+                        <span class="mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold {{ ($followUp['approval_status'] ?? 'pending') === 'approved' ? 'bg-emerald-50 text-emerald-800' : (($followUp['approval_status'] ?? 'pending') === 'invalidated' ? 'bg-rose-50 text-rose-800' : 'bg-amber-50 text-amber-800') }}">
+                            {{ __('civic_rewards.admin.case_panel_status') }} {{ __('civic_rewards.statuses.'.($followUp['approval_status'] ?? 'pending')) }}
+                        </span>
                     </summary>
                     <p class="whitespace-pre-line break-words pb-4 leading-7 text-slate-800">{{ $followUp['content'] }}</p>
+                    @if (($followUp['approval_status'] ?? 'pending') === 'pending')
+                        <div class="mb-4 grid gap-3 border-t border-slate-200 pt-3 sm:grid-cols-2">
+                            <form method="POST" action="{{ route('admin.reports.follow-ups.approve', $followUp['uuid']) }}" class="space-y-2">
+                                @csrf
+                                <input type="text" name="reason" minlength="10" maxlength="1000" required placeholder="{{ __('civic_rewards.admin.approve_placeholder') }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">
+                                <button type="submit" class="rounded-lg bg-[#07655d] px-3 py-2 text-xs font-bold text-white hover:bg-[#054e48]">
+                                    {{ __('civic_rewards.admin.approve_button') }}
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ route('admin.reports.follow-ups.invalidate', $followUp['uuid']) }}" class="space-y-2">
+                                @csrf
+                                <input type="text" name="reason" minlength="10" maxlength="1000" required placeholder="{{ __('civic_rewards.admin.invalidate_placeholder') }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">
+                                <button type="submit" class="rounded-lg border border-rose-300 bg-white px-3 py-2 text-xs font-bold text-rose-800 hover:bg-rose-50">
+                                    {{ __('civic_rewards.admin.invalidate_button') }}
+                                </button>
+                            </form>
+                        </div>
+                    @elseif (($followUp['approval_status'] ?? 'pending') === 'approved')
+                        <form method="POST" action="{{ route('admin.reports.follow-ups.invalidate', $followUp['uuid']) }}" class="mb-4 flex flex-wrap gap-2 border-t border-slate-200 pt-3">
+                            @csrf
+                            <input type="text" name="reason" minlength="10" maxlength="1000" required placeholder="{{ __('civic_rewards.admin.invalidate_placeholder') }}" class="min-w-[200px] flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs">
+                            <button type="submit" class="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-bold text-rose-800 hover:bg-rose-50">
+                                {{ __('civic_rewards.admin.reverse_button') }}
+                            </button>
+                        </form>
+                    @endif
                 </details>
             @empty
                 <p class="rounded-xl bg-slate-50 p-4 leading-7 text-slate-700">{{ __('cases.ui.follow_ups_empty') }}</p>

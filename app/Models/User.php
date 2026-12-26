@@ -105,6 +105,33 @@ class User extends Authenticatable
         return $this->hasMany(Report::class);
     }
 
+    public function civicPointTransactions(): HasMany
+    {
+        return $this->hasMany(CivicPointTransaction::class)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
+    }
+
+    public function userBadges(): HasMany
+    {
+        return $this->hasMany(UserBadge::class);
+    }
+
+    public function activeUserBadges(): HasMany
+    {
+        return $this->hasMany(UserBadge::class)->whereNull('revoked_at');
+    }
+
+    public function leaderboardPreference(): HasOne
+    {
+        return $this->hasOne(LeaderboardPreference::class);
+    }
+
+    public function civicPointsTotal(): int
+    {
+        return max(0, (int) $this->civicPointTransactions()->sum('points'));
+    }
+
     public function authoredArticles(): HasMany
     {
         return $this->hasMany(Article::class, 'author_id');

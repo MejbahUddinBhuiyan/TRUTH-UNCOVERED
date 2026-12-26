@@ -223,3 +223,6 @@ require __DIR__.'/impact_stories_web.php';
 
 // Legal Awareness articles, contributor approvals, categories and topics.
 require __DIR__.'/legal_awareness_web.php';
+
+require __DIR__.'/heatmap_web.php';
+require __DIR__.'/civic_rewards_web.php';

@@ -8,7 +8,7 @@ return [
         'footer' => 'নিরাপদ অ্যাডমিন ব্যবস্থাপনা', 'skip' => 'মূল বিষয়বস্তুতে যান',
         'language' => 'ইন্টারফেসের ভাষা', 'saving' => 'সংরক্ষণ করা হচ্ছে…',
     ],
-    'nav' => ['dashboard' => 'ড্যাশবোর্ড', 'verification' => 'রিপোর্ট যাচাই', 'moderation' => 'মডারেশন', 'trust' => 'ট্রাস্ট স্কোর ব্যবস্থাপনা', 'public' => 'পাবলিক রিপোর্ট', 'home' => 'মূল ওয়েবসাইট'],
+    'nav' => ['civic_rewards' => 'নাগরিক অবদান', 'dashboard' => 'ড্যাশবোর্ড', 'verification' => 'রিপোর্ট যাচাই', 'moderation' => 'মডারেশন', 'trust' => 'ট্রাস্ট স্কোর ব্যবস্থাপনা', 'public' => 'পাবলিক রিপোর্ট', 'home' => 'মূল ওয়েবসাইট'],
     'queue' => [
         'title' => 'রিপোর্ট যাচাই তালিকা',
         'subtitle' => 'জমা দেওয়া রিপোর্ট খুঁজুন, সাজান এবং পর্যালোচনা করুন।',
@@ -231,13 +231,20 @@ return [
         'yes' => 'হ্যাঁ',
         'no' => 'না',
         'visibility' => ['published' => 'প্রকাশিত', 'hidden' => 'লুকানো'],
-        'state_fields' => ['story_status' => 'গল্পের অবস্থা', 'request_status' => 'প্রমাণের অনুরোধের অবস্থা', 'assignment_status' => 'নির্ধারণের অবস্থা', 'is_active' => 'সক্রিয়', 'case_stage' => 'মামলার পর্যায়', 'status' => 'অবস্থা', 'approval_status' => 'প্রকাশনার অনুমোদন', 'publication_requested' => 'অনুমতি নথিভুক্ত', 'privacy_cleared' => 'গোপনীয়তার ছাড়পত্র', 'revoked' => 'প্রত্যাহার করা', 'visibility' => 'দৃশ্যমানতা', 'version' => 'সংস্করণ', 'score' => 'ট্রাস্ট স্কোর', 'eligible_case_count' => 'যোগ্য ঘটনা', 'changed' => 'পরিবর্তিত', 'verification_status' => 'যাচাইকরণ অবস্থা', 'priority' => 'অগ্রাধিকার', 'eligible_flag_count' => 'যোগ্য ফ্ল্যাগ সংখ্যা', 'action_type' => 'পদক্ষেপের ধরন', 'expires_at' => 'মেয়াদ শেষ'],
-        'subjects' => ['impact_story' => 'পরিবর্তনের গল্প', 'organization' => 'সংস্থা', 'evidence_request' => 'প্রমাণের অনুরোধ', 'assignment' => 'সংস্থা নির্ধারণ', 'report' => 'রিপোর্ট', 'evidence' => 'প্রমাণ', 'institution' => 'প্রতিষ্ঠান', 'citizen_verification' => 'নাগরিক যাচাইকরণ', 'moderation_case' => 'মডারেশন মামলা', 'user' => 'ব্যবহারকারী অ্যাকাউন্ট'],
+        'state_fields' => ['points' => 'নাগরিক পয়েন্ট', 'story_status' => 'গল্পের অবস্থা', 'request_status' => 'প্রমাণের অনুরোধের অবস্থা', 'assignment_status' => 'নির্ধারণের অবস্থা', 'is_active' => 'সক্রিয়', 'case_stage' => 'মামলার পর্যায়', 'status' => 'অবস্থা', 'approval_status' => 'প্রকাশনার অনুমোদন', 'publication_requested' => 'অনুমতি নথিভুক্ত', 'privacy_cleared' => 'গোপনীয়তার ছাড়পত্র', 'revoked' => 'প্রত্যাহার করা', 'visibility' => 'দৃশ্যমানতা', 'version' => 'সংস্করণ', 'score' => 'ট্রাস্ট স্কোর', 'eligible_case_count' => 'যোগ্য ঘটনা', 'changed' => 'পরিবর্তিত', 'verification_status' => 'যাচাইকরণ অবস্থা', 'priority' => 'অগ্রাধিকার', 'eligible_flag_count' => 'যোগ্য ফ্ল্যাগ সংখ্যা', 'action_type' => 'পদক্ষেপের ধরন', 'expires_at' => 'মেয়াদ শেষ'],
+        'subjects' => ['civic_contribution' => 'নাগরিক অবদান', 'impact_story' => 'পরিবর্তনের গল্প', 'organization' => 'সংস্থা', 'evidence_request' => 'প্রমাণের অনুরোধ', 'assignment' => 'সংস্থা নির্ধারণ', 'report' => 'রিপোর্ট', 'evidence' => 'প্রমাণ', 'institution' => 'প্রতিষ্ঠান', 'citizen_verification' => 'নাগরিক যাচাইকরণ', 'moderation_case' => 'মডারেশন মামলা', 'user' => 'ব্যবহারকারী অ্যাকাউন্ট'],
         'open_report' => 'অনুমোদিত রিপোর্ট খুলুন',
         'open_institution' => 'প্রতিষ্ঠান ব্যবস্থাপনা খুলুন',
         'empty' => 'কোনো অডিট ঘটনা পাওয়া যায়নি',
         'empty_help' => 'ফিল্টার পরিবর্তন করুন। প্রশাসনিক পদক্ষেপ নেওয়া হলে ইতিহাস দেখা যাবে।',
         'actions' => [
+            'civic_points' => [
+                'follow_up_approved' => 'ফলো-আপ অনুমোদিত (+১০ নাগরিক পয়েন্ট)',
+                'follow_up_invalidated' => 'ফলো-আপ বাতিল করা হয়েছে',
+                'contribution_approved' => 'নাগরিক অবদান অনুমোদিত',
+                'reward_reversed' => 'নাগরিক পয়েন্ট পুরস্কার প্রত্যাহার করা হয়েছে',
+                'adjusted' => 'অ্যাডমিন দ্বারা নাগরিক পয়েন্ট সমন্বয় করা হয়েছে',
+            ],
             // পরিবর্তনের গল্প ও নথিভুক্ত ফলাফল।
             'outcome' => ['recorded' => 'নথিভুক্ত ফলাফল রেকর্ড', 'approved' => 'নথিভুক্ত ফলাফল অনুমোদিত', 'rejected' => 'নথিভুক্ত ফলাফল প্রত্যাখ্যাত'],
             'impact_story' => ['created' => 'গল্পের খসড়া তৈরি', 'submitted' => 'গল্প পর্যালোচনায় জমা', 'approved' => 'গল্প অনুমোদিত', 'changes_requested' => 'গল্পে সংশোধন চাওয়া হয়েছে', 'rejected' => 'গল্প প্রত্যাখ্যাত', 'published' => 'গল্প প্রকাশিত', 'withdrawn' => 'গল্প প্রত্যাহার', 'archived' => 'গল্প আর্কাইভ'],

@@ -8,7 +8,7 @@ return [
         'footer' => 'Secure Administration Workspace', 'skip' => 'Skip to main content',
         'language' => 'Interface language', 'saving' => 'Saving…',
     ],
-    'nav' => ['dashboard' => 'Dashboard', 'verification' => 'Report Verification', 'moderation' => 'Moderation', 'trust' => 'Trust Score Management', 'public' => 'Public Reports', 'home' => 'Main Website'],
+    'nav' => ['civic_rewards' => 'Civic Contributions', 'dashboard' => 'Dashboard', 'verification' => 'Report Verification', 'moderation' => 'Moderation', 'trust' => 'Trust Score Management', 'public' => 'Public Reports', 'home' => 'Main Website'],
     'queue' => [
         'title' => 'Report Verification Queue',
         'subtitle' => 'Search, organize and review submitted incident reports.',
@@ -231,13 +231,20 @@ return [
         'yes' => 'Yes',
         'no' => 'No',
         'visibility' => ['published' => 'Published', 'hidden' => 'Hidden'],
-        'state_fields' => ['story_status' => 'Story status', 'request_status' => 'Evidence request status', 'assignment_status' => 'Assignment status', 'is_active' => 'Active', 'case_stage' => 'Case stage', 'status' => 'Status', 'approval_status' => 'Publication approval', 'publication_requested' => 'Authorization recorded', 'privacy_cleared' => 'Privacy cleared', 'revoked' => 'Revoked', 'visibility' => 'Visibility', 'version' => 'Revision', 'score' => 'Trust score', 'eligible_case_count' => 'Eligible cases', 'changed' => 'Changed', 'verification_status' => 'Verification status', 'priority' => 'Priority', 'eligible_flag_count' => 'Eligible flags', 'action_type' => 'Action type', 'expires_at' => 'Expires at'],
-        'subjects' => ['impact_story' => 'Impact story', 'organization' => 'Organization', 'evidence_request' => 'Evidence request', 'assignment' => 'Organization assignment', 'report' => 'Report', 'evidence' => 'Evidence', 'institution' => 'Institution', 'citizen_verification' => 'Citizen verification', 'moderation_case' => 'Moderation case', 'user' => 'User account'],
+        'state_fields' => ['points' => 'Civic points', 'story_status' => 'Story status', 'request_status' => 'Evidence request status', 'assignment_status' => 'Assignment status', 'is_active' => 'Active', 'case_stage' => 'Case stage', 'status' => 'Status', 'approval_status' => 'Publication approval', 'publication_requested' => 'Authorization recorded', 'privacy_cleared' => 'Privacy cleared', 'revoked' => 'Revoked', 'visibility' => 'Visibility', 'version' => 'Revision', 'score' => 'Trust score', 'eligible_case_count' => 'Eligible cases', 'changed' => 'Changed', 'verification_status' => 'Verification status', 'priority' => 'Priority', 'eligible_flag_count' => 'Eligible flags', 'action_type' => 'Action type', 'expires_at' => 'Expires at'],
+        'subjects' => ['civic_contribution' => 'Civic contribution', 'impact_story' => 'Impact story', 'organization' => 'Organization', 'evidence_request' => 'Evidence request', 'assignment' => 'Organization assignment', 'report' => 'Report', 'evidence' => 'Evidence', 'institution' => 'Institution', 'citizen_verification' => 'Citizen verification', 'moderation_case' => 'Moderation case', 'user' => 'User account'],
         'open_report' => 'Open authorized report',
         'open_institution' => 'Open institution management',
         'empty' => 'No audit events found',
         'empty_help' => 'Try changing the filters. Events appear when administrative actions are performed.',
         'actions' => [
+            'civic_points' => [
+                'follow_up_approved' => 'Follow-up approved (+10 civic points)',
+                'follow_up_invalidated' => 'Follow-up invalidated',
+                'contribution_approved' => 'Civic contribution approved',
+                'reward_reversed' => 'Civic point reward reversed',
+                'adjusted' => 'Civic points adjusted by administrator',
+            ],
             // Impact Stories and Documented Outcomes.
             'outcome' => ['recorded' => 'Documented outcome recorded', 'approved' => 'Documented outcome approved', 'rejected' => 'Documented outcome rejected'],
             'impact_story' => ['created' => 'Impact story drafted', 'submitted' => 'Impact story submitted for review', 'approved' => 'Impact story approved', 'changes_requested' => 'Impact story changes requested', 'rejected' => 'Impact story rejected', 'published' => 'Impact story published', 'withdrawn' => 'Impact story withdrawn', 'archived' => 'Impact story archived'],

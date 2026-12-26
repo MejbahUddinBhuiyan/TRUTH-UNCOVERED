@@ -42,6 +42,7 @@
                     @foreach ([
                         ['admin.dashboard', 'admin.dashboard', 'admin.nav.dashboard'],
                         ['admin.reports.index', 'admin.reports.*', 'admin.nav.verification'],
+                        ['admin.civic-contributions.index', 'admin.civic-contributions.*', 'admin.nav.civic_rewards'],
                         ['admin.moderation.dashboard', 'admin.moderation.*', 'admin.nav.moderation'],
                         ['admin.evidence.index', 'admin.evidence.*', 'admin.evidence.title'],
                         ['admin.publication.index', 'admin.publication.*', 'admin.publication.title'],

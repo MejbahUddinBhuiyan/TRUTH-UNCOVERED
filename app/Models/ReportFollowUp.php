@@ -13,13 +13,17 @@ class ReportFollowUp extends Model
 
     protected $fillable = [
         'report_id', 'user_id', 'content', 'idempotency_key', 'submitted_at',
+        'approval_status', 'useful_approved_at', 'useful_approved_by', 'approval_reason',
     ];
 
-    protected $hidden = ['id', 'report_id', 'user_id', 'idempotency_key'];
+    protected $hidden = ['id', 'report_id', 'user_id', 'idempotency_key', 'useful_approved_by', 'approval_reason'];
 
     protected function casts(): array
     {
-        return ['submitted_at' => 'datetime'];
+        return [
+            'submitted_at' => 'datetime',
+            'useful_approved_at' => 'datetime',
+        ];
     }
 
     protected static function booted(): void
@@ -44,5 +48,15 @@ class ReportFollowUp extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function approvedByAdmin(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'useful_approved_by');
+    }
+
+    public function isApproved(): bool
+    {
+        return $this->approval_status === 'approved' && $this->useful_approved_at !== null;
     }
 }

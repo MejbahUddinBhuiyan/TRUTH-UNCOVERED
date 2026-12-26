@@ -97,3 +97,6 @@ require __DIR__.'/verification_api.php';
 
 // Fraud and Spam Moderation (Module 2, Feature 4, Member-4).
 require __DIR__.'/moderation_api.php';
+
+require __DIR__.'/heatmap_api.php';
+require __DIR__.'/civic_rewards_api.php';

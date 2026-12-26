@@ -312,7 +312,24 @@
                     {{ __('trust.nav') }}
                 </a>
 
+                <a href="{{ route('heatmap.index') }}" class="hover:text-[#07655d]" @if(request()->routeIs('heatmap.index')) aria-current="page" @endif>
+                    {{ __('heatmap.nav') }}
+                </a>
+
+                <a href="{{ route('leaderboard.index') }}" class="hover:text-[#07655d]" @if(request()->routeIs('leaderboard.index')) aria-current="page" @endif>
+                    {{ __('civic_rewards.nav.leaderboard') }}
+                </a>
+
                 @auth
+                    @if (! auth()->user()->isAdmin())
+                        <a
+                            href="{{ route('civic.contributions') }}"
+                            class="hover:text-[#07655d]"
+                            @if(request()->routeIs('civic.contributions')) aria-current="page" @endif
+                        >
+                            {{ __('civic_rewards.nav.my_contributions') }}
+                        </a>
+                    @endif
                     @if (auth()->user()->isApprovedContributor())
                         <a
                             href="{{ route('legal.contributor.articles.index') }}"
@@ -394,7 +411,20 @@
                         {{ __('trust.nav') }}
                     </a>
 
+                    <a href="{{ route('heatmap.index') }}" @if(request()->routeIs('heatmap.index')) aria-current="page" @endif>
+                        {{ __('heatmap.nav') }}
+                    </a>
+
+                    <a href="{{ route('leaderboard.index') }}" @if(request()->routeIs('leaderboard.index')) aria-current="page" @endif>
+                        {{ __('civic_rewards.nav.leaderboard') }}
+                    </a>
+
                     @auth
+                        @if (! auth()->user()->isAdmin())
+                            <a href="{{ route('civic.contributions') }}" @if(request()->routeIs('civic.contributions')) aria-current="page" @endif>
+                                {{ __('civic_rewards.nav.my_contributions') }}
+                            </a>
+                        @endif
                         @if (auth()->user()->isApprovedContributor())
                             <a href="{{ route('legal.contributor.articles.index') }}">
                                 {{ __('legal.contributor.dashboard') }}

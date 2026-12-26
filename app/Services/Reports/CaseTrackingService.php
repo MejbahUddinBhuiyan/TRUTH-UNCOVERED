@@ -118,6 +118,9 @@ class CaseTrackingService
                     $item['citizen'] = $followUp->user === null ? null : [
                         'id' => $followUp->user->getKey(), 'name' => $followUp->user->name,
                     ];
+                    $item['approval_status'] = $followUp->approval_status ?? 'pending';
+                    $item['useful_approved_at'] = $followUp->useful_approved_at?->toISOString();
+                    $item['approval_reason'] = $followUp->approval_reason;
                 }
                 $followUps[] = $item;
                 $timeline[] = [
