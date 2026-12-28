@@ -112,6 +112,18 @@ class UpdateReportDraftRequest extends FormRequest
                     __('report_making.validation.district_division_mismatch')
                 );
             }
+
+            $lat = $this->has('latitude') ? $this->input('latitude') : $report?->latitude;
+            $lng = $this->has('longitude') ? $this->input('longitude') : $report?->longitude;
+            $hasLat = $lat !== null && $lat !== '';
+            $hasLng = $lng !== null && $lng !== '';
+            if ($hasLat !== $hasLng) {
+                $missingField = $hasLat ? 'longitude' : 'latitude';
+                $validator->errors()->add(
+                    $missingField,
+                    __('report_making.validation.coordinates_pair_required')
+                );
+            }
         });
     }
 

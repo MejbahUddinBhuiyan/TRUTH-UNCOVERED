@@ -17,6 +17,7 @@ use App\Services\Reports\CaseTrackingService;
 use App\Services\Reports\ReportFollowUpService;
 use App\Services\Reports\ReportService;
 use App\Support\Bangladesh;
+use App\Support\BangladeshGeo;
 use App\Support\TrustDisplay;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -280,13 +281,23 @@ class ReportController extends Controller
         $localizedDivisionMap = [];
 
         foreach ($divisionMap as $division => $districts) {
+            $divCenter = BangladeshGeo::divisionCentroid($division);
             $localizedDivisionMap[$division] = [
                 'label' => TrustDisplay::division($division),
+                'center' => $divCenter,
                 'districts' => collect($districts)->map(fn (string $district) => [
                     'value' => $district,
                     'label' => TrustDisplay::district($district),
+                    'center' => BangladeshGeo::districtCentroid($district),
                 ])->values()->all(),
             ];
+        }
+
+        $maptilerEnabled = (bool) config('maptiler.enabled', false);
+        $publicKey = trim((string) config('maptiler.public_key', ''));
+        $style = (string) config('maptiler.style', 'streets-v2');
+        if (! in_array($style, config('maptiler.allowed_styles', ['streets-v2']), true)) {
+            $style = 'streets-v2';
         }
 
         return [
@@ -294,6 +305,14 @@ class ReportController extends Controller
             'identityModes' => IdentityDisplayMode::cases(),
             'divisions' => Bangladesh::divisions(),
             'divisionMapJson' => $localizedDivisionMap,
+            'mapPickerConfig' => [
+                'maptiler_enabled' => $maptilerEnabled && $publicKey !== '',
+                'tile_url' => ($maptilerEnabled && $publicKey !== '')
+                    ? "https://api.maptiler.com/maps/{$style}/256/{z}/{x}/{y}.png?key={$publicKey}"
+                    : null,
+                'attribution' => config('maptiler.attribution'),
+                'viewport' => config('maptiler.viewport'),
+            ],
             'institutions' => Institution::query()
                 ->active()
                 ->orderBy('name')

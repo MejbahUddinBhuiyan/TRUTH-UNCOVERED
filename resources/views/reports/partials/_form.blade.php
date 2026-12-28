@@ -15,11 +15,13 @@
     $initialStep = 1;
     if ($errors->has('bribe_amount')) {
         $initialStep = 1;
-    } elseif ($errors->hasAny(['incident_date', 'incident_time', 'division', 'district', 'upazila_or_location', 'institution_id', 'institution_name'])) {
+    } elseif ($errors->hasAny(['incident_date', 'incident_time', 'division', 'district', 'upazila_or_location', 'latitude', 'longitude', 'institution_id', 'institution_name'])) {
         $initialStep = 2;
     } elseif ($errors->has('identity_preference')) {
         $initialStep = 3;
     }
+    $selectedLat = old('latitude', isset($report) && $report->latitude !== null ? number_format((float) $report->latitude, 6, '.', '') : '');
+    $selectedLng = old('longitude', isset($report) && $report->longitude !== null ? number_format((float) $report->longitude, 6, '.', '') : '');
 @endphp
 
 @if ($errors->any())
@@ -257,6 +259,80 @@
                 @enderror
             </div>
 
+            {{-- Optional Interactive Map Picker --}}
+            <div data-report-map-picker class="rounded-2xl border border-[#dcece0] bg-[#f7fbf8] p-4 sm:p-5">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-[#102f3a]">{{ __('report_making.fields.map_picker') }}</h3>
+                        <p class="mt-1 text-xs leading-5 text-slate-600">{{ __('report_making.fields.map_picker_help') }}</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" data-map-picker-center class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-[#102f3a] hover:border-[#07655d] hover:text-[#07655d]">
+                            {{ __('report_making.fields.map_center_region') }}
+                        </button>
+                        <button type="button" data-map-picker-locate class="rounded-xl border border-[#07655d] bg-white px-3 py-1.5 text-xs font-bold text-[#07655d] hover:bg-[#e6f4ef]">
+                            {{ __('report_making.fields.map_use_location') }}
+                        </button>
+                        <button type="button" data-map-picker-clear class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
+                            {{ __('report_making.fields.map_clear') }}
+                        </button>
+                    </div>
+                </div>
+
+                <div
+                    data-map-picker-canvas
+                    aria-label="{{ __('report_making.fields.map_picker') }}"
+                    class="z-10 mt-3 h-64 w-full overflow-hidden rounded-xl border border-slate-300 bg-white sm:h-72"
+                ></div>
+
+                <p data-map-picker-status role="status" aria-live="polite" class="mt-3 text-xs font-bold text-[#07655d]">
+                    @if ($selectedLat !== '' && $selectedLng !== '')
+                        {{ __('report_making.fields.map_selected', ['lat' => $selectedLat, 'lng' => $selectedLng]) }}
+                    @else
+                        {{ __('report_making.fields.map_none') }}
+                    @endif
+                </p>
+
+                <div class="mt-3 grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="latitude" class="mb-1 block text-xs font-bold text-slate-700">{{ __('report_making.fields.latitude') }}</label>
+                        <input
+                            id="latitude"
+                            name="latitude"
+                            type="number"
+                            step="0.000001"
+                            min="-90"
+                            max="90"
+                            value="{{ $selectedLat }}"
+                            placeholder="23.810300"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono outline-none focus:border-[#07655d]"
+                        >
+                        @error('latitude')
+                            <p class="mt-1 text-xs font-semibold text-rose-700" role="alert">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div>
+                        <label for="longitude" class="mb-1 block text-xs font-bold text-slate-700">{{ __('report_making.fields.longitude') }}</label>
+                        <input
+                            id="longitude"
+                            name="longitude"
+                            type="number"
+                            step="0.000001"
+                            min="-180"
+                            max="180"
+                            value="{{ $selectedLng }}"
+                            placeholder="90.412500"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono outline-none focus:border-[#07655d]"
+                        >
+                        @error('longitude')
+                            <p class="mt-1 text-xs font-semibold text-rose-700" role="alert">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+
+                <p class="mt-2.5 text-[11px] leading-5 text-slate-500">{{ __('report_making.fields.map_privacy_note') }}</p>
+            </div>
+
             <div class="grid gap-5 sm:grid-cols-2">
                 <div>
                     <label for="institution_id" class="mb-2 block text-sm font-bold text-[#102f3a]">
@@ -414,6 +490,19 @@
     </form>
 </div>
 
+@php
+    $mapPickerPayload = [
+        ...($mapPickerConfig ?? []),
+        'divisions' => $divisionMapJson,
+        'messages' => [
+            'selected' => __('report_making.fields.map_selected'),
+            'none' => __('report_making.fields.map_none'),
+            'geolocate_error' => __('report_making.fields.map_geolocate_error'),
+            'geolocate_unsupported' => __('report_making.fields.map_geolocate_unsupported'),
+        ],
+    ];
+@endphp
+<script type="application/json" id="report-map-picker-config">@json($mapPickerPayload)</script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const amountCategories = @json(BribeAmount::CATEGORIES);
@@ -502,7 +591,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (previewLoc && divisionSelect && districtSelect) {
             const divText = divisionSelect.value ? divisionSelect.options[divisionSelect.selectedIndex].text : '';
             const distText = districtSelect.value ? districtSelect.options[districtSelect.selectedIndex].text : '';
-            previewLoc.textContent = [distText, divText].filter(Boolean).join(', ') || '—';
+            const latEl = document.getElementById('latitude');
+            const lngEl = document.getElementById('longitude');
+            const coordText = (latEl?.value && lngEl?.value) ? ` (${latEl.value}, ${lngEl.value})` : '';
+            previewLoc.textContent = ([distText, divText].filter(Boolean).join(', ') || '—') + coordText;
         }
         if (previewDate && date) {
             previewDate.textContent = date.value || '—';
@@ -540,7 +632,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (prevBtn) prevBtn.addEventListener('click', () => showStep(currentStep - 1));
     if (nextBtn) nextBtn.addEventListener('click', () => showStep(currentStep + 1));
 
-    ['category', 'title', 'incident_date'].forEach((id) => {
+    ['category', 'title', 'incident_date', 'latitude', 'longitude'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('input', updatePreview);
     });

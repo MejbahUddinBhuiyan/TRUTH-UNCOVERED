@@ -158,6 +158,15 @@
                         </div>
                     @endif
 
+                    @if ($report->latitude !== null && $report->longitude !== null)
+                        <div>
+                            <dt class="text-xs text-slate-500">{{ __('report_making.fields.map_coordinates_label') }}</dt>
+                            <dd class="mt-0.5 font-mono text-xs font-semibold">
+                                {{ number_format((float) $report->latitude, 6, '.', '') }}, {{ number_format((float) $report->longitude, 6, '.', '') }}
+                            </dd>
+                        </div>
+                    @endif
+
                     <div>
                         <dt class="text-xs text-slate-500">{{ __('report_making.fields.institution_name') }}</dt>
                         <dd class="mt-0.5 font-semibold break-words">

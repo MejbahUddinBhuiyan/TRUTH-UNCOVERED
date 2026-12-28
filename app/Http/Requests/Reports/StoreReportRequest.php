@@ -111,6 +111,16 @@ class StoreReportRequest extends FormRequest
                 );
             }
 
+            $hasLat = $this->filled('latitude');
+            $hasLng = $this->filled('longitude');
+            if ($hasLat !== $hasLng) {
+                $missingField = $hasLat ? 'longitude' : 'latitude';
+                $validator->errors()->add(
+                    $missingField,
+                    __('report_making.validation.coordinates_pair_required')
+                );
+            }
+
             if (! $this->isSubmitting()) {
                 $hasAnyContent = collect([
                     'title',
@@ -120,6 +130,8 @@ class StoreReportRequest extends FormRequest
                     'division',
                     'district',
                     'upazila_or_location',
+                    'latitude',
+                    'longitude',
                     'institution_id',
                     'institution_name',
                 ])->contains(fn (string $field) => $this->filled($field));
