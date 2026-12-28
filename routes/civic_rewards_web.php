@@ -37,6 +37,10 @@ Route::middleware(['web', 'auth', 'admin'])->prefix('admin')->name('admin.')->gr
     Route::post('/civic-contributions/{approval:uuid}/invalidate', [CivicContributionAdminController::class, 'invalidateContribution'])
         ->middleware('throttle:30,1')
         ->name('civic-contributions.invalidate');
+    Route::post('/civic-contributions/articles/{article}/approve', [CivicContributionAdminController::class, 'approveArticle'])
+        ->whereNumber('article')
+        ->middleware('throttle:30,1')
+        ->name('civic-contributions.articles.approve');
     Route::post('/civic-contributions/adjust', [CivicContributionAdminController::class, 'adjustPoints'])
         ->middleware('throttle:30,1')
         ->name('civic-contributions.adjust');

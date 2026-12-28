@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
+use App\Contracts\EligibleContributionContract;
+use App\Enums\CivicContributionType;
+use App\Services\CivicRewards\EligibleContribution;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Article extends Model
+class Article extends Model implements EligibleContributionContract
 {
     public const DRAFT = 'draft';
 
@@ -80,5 +83,22 @@ class Article extends Model
         $value = $this->getAttribute($field.'_'.$locale);
 
         return filled($value) ? $value : $this->getAttribute($field.'_en');
+    }
+
+    public function civicContributionReference(): string
+    {
+        return 'article:'.$this->getKey();
+    }
+
+    public function toEligibleContribution(): EligibleContribution
+    {
+        return new EligibleContribution(
+            userId: (int) ($this->author_id ?? 0),
+            type: CivicContributionType::ApprovedArticle,
+            reference: $this->civicContributionReference(),
+            isApproved: $this->status === self::PUBLISHED && $this->published_at !== null,
+            approvedByAdminId: null,
+            reason: 'Approved & published legal awareness article (+25 pts).',
+        );
     }
 }

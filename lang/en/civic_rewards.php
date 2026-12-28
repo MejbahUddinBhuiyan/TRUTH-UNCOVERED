@@ -225,7 +225,13 @@ return [
         'case_panel_status' => 'Civic Points Status:',
         'flash_follow_up_approved' => 'Follow-up approved as useful. Awarded +:points civic points.',
         'flash_follow_up_invalidated' => 'Follow-up invalidated and any linked civic point award reversed.',
+        'flash_article_approved' => 'Educational article approved for civic recognition. Awarded +:points civic points.',
         'flash_contribution_reversed' => 'Contribution invalidated and :points civic points reversed.',
         'flash_points_adjusted' => 'Civic point adjustment (:delta pts) recorded in ledger and audit log.',
+        'articles_heading' => 'Published Legal Awareness Articles (+25 pts)',
+        'articles_help' => 'Approved citizen contributor articles earn +25 civic points automatically upon publication or via manual approval here.',
+        'articles_approve_button' => 'Approve Article Award (+25 pts)',
+        'articles_approve_placeholder' => 'Explain why this published legal awareness article qualifies for +25 points...',
+        'no_articles' => 'No published contributor articles found yet.',
     ],
 ];

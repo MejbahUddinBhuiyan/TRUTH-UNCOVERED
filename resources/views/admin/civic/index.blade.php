@@ -155,6 +155,49 @@
         </section>
     </div>
 
+    <!-- Published Legal Awareness Articles (+25 pts) -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm" aria-labelledby="admin-articles-heading">
+        <h2 id="admin-articles-heading" class="text-xl font-extrabold text-[#102f3a]">{{ __('civic_rewards.admin.articles_heading') }}</h2>
+        <p class="mt-1 text-sm text-slate-600">{{ __('civic_rewards.admin.articles_help') }}</p>
+
+        <div class="mt-4 space-y-3">
+            @forelse ($publishedArticles as $article)
+                @php
+                    $approval = $articleApprovals->get($article->civicContributionReference());
+                    $approvalStatus = $approval?->approval_status ?? 'pending';
+                @endphp
+                <article class="rounded-xl border border-slate-200 p-4 text-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="font-bold text-[#102f3a]">
+                            {{ $article->localized('title', $locale) }}
+                            <span class="font-mono text-xs text-slate-500">({{ $article->civicContributionReference() }})</span>
+                        </p>
+                        <span class="rounded-full px-2.5 py-0.5 text-xs font-bold {{ $approvalStatus === 'approved' ? 'bg-emerald-50 text-emerald-800' : ($approvalStatus === 'invalidated' ? 'bg-rose-50 text-rose-800' : 'bg-amber-50 text-amber-800') }}">
+                            {{ __('civic_rewards.statuses.'.$approvalStatus) }}
+                        </span>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-600">
+                        {{ __('civic_rewards.admin.citizen_label', ['name' => $article->author?->name ?? 'Contributor']) }}
+                        @if ($article->category)
+                            &middot; {{ $article->category->localized('name', $locale) }}
+                        @endif
+                    </p>
+                    @if ($approvalStatus === 'pending')
+                        <form method="POST" action="{{ route('admin.civic-contributions.articles.approve', $article) }}" class="mt-3 flex flex-wrap gap-2">
+                            @csrf
+                            <input type="text" name="reason" minlength="10" maxlength="1000" required placeholder="{{ __('civic_rewards.admin.articles_approve_placeholder') }}" class="min-w-[240px] flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs">
+                            <button type="submit" class="rounded-lg bg-[#07655d] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#054e48]">
+                                {{ __('civic_rewards.admin.articles_approve_button') }}
+                            </button>
+                        </form>
+                    @endif
+                </article>
+            @empty
+                <p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">{{ __('civic_rewards.admin.no_articles') }}</p>
+            @endforelse
+        </div>
+    </section>
+
     <!-- Approvals & Reversals Ledger -->
     <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm" aria-labelledby="admin-approvals-heading">
         <h2 id="admin-approvals-heading" class="text-xl font-extrabold text-[#102f3a]">{{ __('civic_rewards.admin.approvals_heading') }}</h2>

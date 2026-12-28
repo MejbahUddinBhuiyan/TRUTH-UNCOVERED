@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\CivicContributionType;
 use App\Enums\ReportStatus;
 use App\Exceptions\CivicRewardsException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CivicRewards\AdjustCivicPointsRequest;
 use App\Http\Requests\CivicRewards\ApproveFollowUpRequest;
 use App\Http\Requests\CivicRewards\InvalidateContributionRequest;
+use App\Models\Article;
 use App\Models\Badge;
 use App\Models\CivicContributionApproval;
 use App\Models\CivicPointTransaction;
@@ -65,6 +67,20 @@ class CivicContributionAdminController extends Controller
             ->limit(100)
             ->get(['id', 'name']);
 
+        $publishedArticles = Article::query()
+            ->with(['author:id,name,is_admin', 'category:id,name_en,name_bn'])
+            ->where('status', Article::PUBLISHED)
+            ->whereHas('author', fn ($query) => $query->where('is_admin', false))
+            ->orderByDesc('published_at')
+            ->limit(15)
+            ->get();
+
+        $articleApprovals = CivicContributionApproval::query()
+            ->where('contribution_type', CivicContributionType::ApprovedArticle->value)
+            ->whereIn('contribution_reference', $publishedArticles->map->civicContributionReference()->all())
+            ->get()
+            ->keyBy('contribution_reference');
+
         $metrics = [
             'pending_follow_ups' => ReportFollowUp::query()
                 ->where('approval_status', 'pending')
@@ -77,6 +93,8 @@ class CivicContributionAdminController extends Controller
 
         return view('admin.civic.index', [
             'followUps' => $followUps,
+            'publishedArticles' => $publishedArticles,
+            'articleApprovals' => $articleApprovals,
             'approvals' => $approvals,
             'transactions' => $transactions,
             'badgeStats' => $badgeStats,
@@ -139,6 +157,38 @@ class CivicContributionAdminController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json(['message' => $message]);
+        }
+
+        return back()->with('status', $message);
+    }
+
+    public function approveArticle(
+        ApproveFollowUpRequest $request,
+        Article $article,
+        CivicPointService $civicPoints,
+    ): RedirectResponse|JsonResponse {
+        Gate::authorize('manage-civic-rewards');
+
+        try {
+            $result = $civicPoints->awardApprovedContribution(
+                contribution: $article,
+                admin: $request->user(),
+                reason: $request->validated('reason'),
+            );
+        } catch (CivicRewardsException $exception) {
+            return $this->errorResponse($request, $exception);
+        }
+
+        $message = __('civic_rewards.admin.flash_article_approved', [
+            'points' => $result['transaction']->points,
+        ]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $message,
+                'points_awarded' => $result['transaction']->points,
+                'approval_status' => $result['approval']->approval_status,
+            ]);
         }
 
         return back()->with('status', $message);

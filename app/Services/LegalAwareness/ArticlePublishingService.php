@@ -6,6 +6,7 @@ use App\Jobs\SendArticlePublishedNotifications;
 use App\Models\Article;
 use App\Models\Topic;
 use App\Models\User;
+use App\Services\CivicRewards\CivicPointService;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -14,6 +15,10 @@ use Illuminate\Validation\ValidationException;
 
 class ArticlePublishingService
 {
+    public function __construct(
+        private readonly ?CivicPointService $civicPoints = null,
+    ) {}
+
     public function create(User $actor, array $data): Article
     {
         return DB::transaction(function () use ($actor, $data): Article {
@@ -36,6 +41,7 @@ class ArticlePublishingService
 
                 if ($article->status === Article::PUBLISHED) {
                     $this->notifyFollowersAfterCommit($article);
+                    $this->points()->awardPublishedArticle($article, $lockedActor);
                 }
             }
 
@@ -73,6 +79,17 @@ class ArticlePublishingService
 
             if ($firstPublication) {
                 $this->notifyFollowersAfterCommit($lockedArticle);
+            }
+
+            if ($lockedArticle->status === Article::PUBLISHED) {
+                $this->points()->awardPublishedArticle($lockedArticle, $lockedActor);
+            } elseif ($lockedArticle->status === Article::DRAFT) {
+                $this->points()->revokePublishedArticle(
+                    article: $lockedArticle,
+                    actingAdmin: $lockedActor,
+                    reason: 'Published educational article returned to draft status.',
+                    blockReapproval: false,
+                );
             }
 
             return $lockedArticle;
@@ -113,8 +130,24 @@ class ArticlePublishingService
                 $this->notifyFollowersAfterCommit($lockedArticle);
             }
 
+            if ($action === 'publish') {
+                $this->points()->awardPublishedArticle($lockedArticle, $lockedActor);
+            } elseif (in_array($action, ['unpublish', 'archive'], true)) {
+                $this->points()->revokePublishedArticle(
+                    article: $lockedArticle,
+                    actingAdmin: $lockedActor,
+                    reason: "Published educational article transitioned to {$action} status.",
+                    blockReapproval: false,
+                );
+            }
+
             return $lockedArticle;
         });
+    }
+
+    private function points(): CivicPointService
+    {
+        return $this->civicPoints ?? app(CivicPointService::class);
     }
 
     private function notifyFollowersAfterCommit(Article $article): void

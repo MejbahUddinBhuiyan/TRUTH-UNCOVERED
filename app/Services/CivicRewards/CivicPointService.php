@@ -8,9 +8,11 @@ use App\Enums\CivicTransactionType;
 use App\Enums\ReportStatus;
 use App\Exceptions\CivicRewardsException;
 use App\Models\AdminAuditEvent;
+use App\Models\Article;
 use App\Models\Badge;
 use App\Models\CivicContributionApproval;
 use App\Models\CivicPointTransaction;
+use App\Models\ContributorApproval;
 use App\Models\Report;
 use App\Models\ReportFollowUp;
 use App\Models\User;
@@ -138,6 +140,248 @@ class CivicPointService
             'approval' => $result['approval'],
             'transaction' => $result['transaction'],
             'awarded_badges' => $result['awarded_badges'],
+        ];
+    }
+
+    /**
+     * Automatically award civic points (+25) when an approved contributor's Legal Awareness
+     * article is published (inside an active database transaction). Idempotent and rollback-safe.
+     *
+     * @return array{approval: CivicContributionApproval, transaction: CivicPointTransaction, awarded_badges: list<Badge>}|null
+     */
+    public function awardPublishedArticle(Article $article, ?User $actingAdmin = null): ?array
+    {
+        $result = DB::transaction(function () use ($article, $actingAdmin): ?array {
+            /** @var Article $lockedArticle */
+            $lockedArticle = Article::query()
+                ->whereKey($article->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedArticle->status !== Article::PUBLISHED || $lockedArticle->published_at === null || $lockedArticle->author_id === null) {
+                return null;
+            }
+
+            /** @var ?User $contributor */
+            $contributor = User::query()->whereKey($lockedArticle->author_id)->lockForUpdate()->first();
+            if ($contributor === null || $contributor->isAdmin()) {
+                return null;
+            }
+
+            $contributorApproval = ContributorApproval::query()
+                ->with('approver')
+                ->where('user_id', $contributor->getKey())
+                ->whereNull('revoked_at')
+                ->orderByDesc('approved_at')
+                ->first();
+
+            if ($contributorApproval === null) {
+                return null;
+            }
+
+            $approvingAdmin = ($actingAdmin !== null && $actingAdmin->isAdmin())
+                ? $actingAdmin
+                : ($contributorApproval->approver?->isAdmin() ? $contributorApproval->approver : null);
+
+            if ($approvingAdmin !== null && (int) $approvingAdmin->getKey() === (int) $contributor->getKey()) {
+                return null;
+            }
+
+            $reference = $lockedArticle->civicContributionReference();
+
+            $existingApproval = CivicContributionApproval::query()
+                ->where('contribution_type', CivicContributionType::ApprovedArticle->value)
+                ->where('contribution_reference', $reference)
+                ->lockForUpdate()
+                ->first();
+
+            if ($existingApproval?->approval_status === 'approved') {
+                return null;
+            }
+
+            if ($existingApproval !== null && $existingApproval->reapproval_blocked && ! (bool) config('civic_rewards.allow_reapproval_after_invalidation', false)) {
+                return null;
+            }
+
+            $lockKey = CivicPointTransaction::awardLockKeyFor(CivicContributionType::ApprovedArticle, $reference);
+            if (CivicPointTransaction::query()->where('active_award_lock_key', $lockKey)->exists()) {
+                return null;
+            }
+
+            $previousStatus = $existingApproval?->approval_status ?? 'pending';
+            $now = Carbon::now();
+            $reason = 'Published Legal Awareness article: '.($lockedArticle->title_en ?: $lockedArticle->slug);
+
+            $approval = $this->upsertApproval(
+                existing: $existingApproval,
+                userId: $contributor->getKey(),
+                type: CivicContributionType::ApprovedArticle,
+                reference: $reference,
+                adminId: $approvingAdmin?->getKey(),
+                reason: $reason,
+                now: $now
+            );
+
+            $points = CivicContributionType::ApprovedArticle->points();
+            $transaction = $this->createAwardTransaction(
+                user: $contributor,
+                type: CivicContributionType::ApprovedArticle,
+                reference: $reference,
+                points: $points,
+                admin: $approvingAdmin,
+                reason: $reason,
+                now: $now
+            );
+
+            $newlyAwardedBadges = $this->badges->syncForUser($contributor);
+
+            if ($approvingAdmin !== null) {
+                AdminAuditEvent::create([
+                    'actor_id' => $approvingAdmin->getKey(),
+                    'report_id' => null,
+                    'action' => 'civic_points.contribution_approved',
+                    'subject_type' => 'civic_contribution',
+                    'subject_id' => (string) $approval->getKey(),
+                    'subject_reference' => $reference,
+                    'previous_state' => ['status' => $previousStatus, 'points' => 0],
+                    'new_state' => ['status' => 'approved', 'points' => $points],
+                    'reason' => $reason,
+                    'created_at' => $now,
+                ]);
+            }
+
+            return [
+                'contributor' => $contributor,
+                'approval' => $approval,
+                'transaction' => $transaction,
+                'awarded_badges' => $newlyAwardedBadges,
+            ];
+        });
+
+        if ($result === null) {
+            return null;
+        }
+
+        DB::afterCommit(function () use ($result): void {
+            $this->leaderboard->invalidateCache();
+            $this->dispatchAwardNotifications(
+                contributor: $result['contributor'],
+                transaction: $result['transaction'],
+            );
+        });
+
+        return [
+            'approval' => $result['approval'],
+            'transaction' => $result['transaction'],
+            'awarded_badges' => $result['awarded_badges'],
+        ];
+    }
+
+    /**
+     * Reverse active civic points for an article when it is unpublished, archived, or returned to draft.
+     *
+     * @return array{approval: CivicContributionApproval, reversal: CivicPointTransaction, revoked_badges: list<Badge>}|null
+     */
+    public function revokePublishedArticle(
+        Article $article,
+        ?User $actingAdmin = null,
+        string $reason = 'Published educational article removed from public visibility',
+        bool $blockReapproval = false
+    ): ?array {
+        $cleanReason = $this->normalizeReason($reason, 'civic_rewards.errors.invalidation_reason_required');
+
+        $result = DB::transaction(function () use ($article, $actingAdmin, $cleanReason, $blockReapproval): ?array {
+            $reference = $article->civicContributionReference();
+
+            /** @var ?CivicContributionApproval $lockedApproval */
+            $lockedApproval = CivicContributionApproval::query()
+                ->where('contribution_type', CivicContributionType::ApprovedArticle->value)
+                ->where('contribution_reference', $reference)
+                ->where('approval_status', 'approved')
+                ->lockForUpdate()
+                ->first();
+
+            if ($lockedApproval === null) {
+                return null;
+            }
+
+            /** @var User $contributor */
+            $contributor = User::query()->whereKey($lockedApproval->user_id)->lockForUpdate()->firstOrFail();
+            $actor = ($actingAdmin !== null && $actingAdmin->isAdmin()) ? $actingAdmin : null;
+            if ($actor !== null && (int) $actor->getKey() === (int) $contributor->getKey()) {
+                return null;
+            }
+
+            $previousStatus = $lockedApproval->approval_status;
+            $now = Carbon::now();
+
+            $reversal = $this->reverseActiveAwardTransaction(
+                user: $contributor,
+                type: CivicContributionType::ApprovedArticle,
+                reference: $reference,
+                admin: $actor,
+                reason: $cleanReason,
+                now: $now
+            );
+
+            if ($reversal === null) {
+                return null;
+            }
+
+            $lockedApproval->forceFill([
+                'approval_status' => 'invalidated',
+                'invalidated_by' => $actor?->getKey(),
+                'invalidated_at' => $now,
+                'invalidation_reason' => $cleanReason,
+                'reapproval_blocked' => $blockReapproval,
+            ])->save();
+
+            $this->badges->syncForUser($contributor, $cleanReason);
+
+            if ($actor !== null) {
+                AdminAuditEvent::create([
+                    'actor_id' => $actor->getKey(),
+                    'report_id' => null,
+                    'action' => 'civic_points.reward_reversed',
+                    'subject_type' => 'civic_contribution',
+                    'subject_id' => (string) $lockedApproval->getKey(),
+                    'subject_reference' => $reference,
+                    'previous_state' => ['status' => $previousStatus, 'points' => abs($reversal->points)],
+                    'new_state' => ['status' => 'invalidated', 'points' => 0],
+                    'reason' => $cleanReason,
+                    'created_at' => $now,
+                ]);
+            }
+
+            return [
+                'contributor' => $contributor,
+                'approval' => $lockedApproval,
+                'reversal' => $reversal,
+                'revoked_badges' => [],
+            ];
+        });
+
+        if ($result === null) {
+            return null;
+        }
+
+        DB::afterCommit(function () use ($result): void {
+            $this->leaderboard->invalidateCache();
+            $this->sendUniqueDatabaseNotification(
+                $result['contributor'],
+                new CivicPointReversedNotification(
+                    pointsDelta: $result['reversal']->points,
+                    eventKey: 'reversal:'.$result['reversal']->uuid,
+                    kind: 'point_reversed',
+                ),
+                'reversal:'.$result['reversal']->uuid
+            );
+        });
+
+        return [
+            'approval' => $result['approval'],
+            'reversal' => $result['reversal'],
+            'revoked_badges' => $result['revoked_badges'],
         ];
     }
 
@@ -563,7 +807,7 @@ class CivicPointService
         int $userId,
         CivicContributionType $type,
         string $reference,
-        int $adminId,
+        ?int $adminId,
         string $reason,
         Carbon $now
     ): CivicContributionApproval {
@@ -599,7 +843,7 @@ class CivicPointService
         CivicContributionType $type,
         string $reference,
         int $points,
-        User $admin,
+        ?User $admin,
         string $reason,
         Carbon $now
     ): CivicPointTransaction {
@@ -623,7 +867,7 @@ class CivicPointService
             'status' => 'active',
             'award_reason' => $awardReasonKey,
             'administrator_note' => $reason,
-            'administrator_id' => $admin->getKey(),
+            'administrator_id' => $admin?->getKey(),
             'created_at' => $now,
         ]);
     }
@@ -632,7 +876,7 @@ class CivicPointService
         User $user,
         CivicContributionType $type,
         string $reference,
-        User $admin,
+        ?User $admin,
         string $reason,
         Carbon $now
     ): ?CivicPointTransaction {
@@ -665,7 +909,7 @@ class CivicPointService
             'reversed_transaction_id' => $activeAward->getKey(),
             'award_reason' => 'civic_rewards.reasons.reward_reversed',
             'administrator_note' => $reason,
-            'administrator_id' => $admin->getKey(),
+            'administrator_id' => $admin?->getKey(),
             'created_at' => $now,
         ]);
     }
